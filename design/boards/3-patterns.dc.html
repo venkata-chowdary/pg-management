@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile patterns</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.h2{font:700 24px/30px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#121826}
+.p{font:400 15px/22px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#566074}
+.t{font:600 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#121826}
+.m{font:400 13px/18px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#566074}
+.code{font:500 12px/16px ui-monospace,Consolas,monospace;color:#232E9B;background:#E8EAFB;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.num{font:600 12px/16px 'Plus Jakarta Sans',system-ui,sans-serif;color:#3340C9;letter-spacing:.04em}
+.card{background:#fff;border:1px solid #E3E6EB;border-radius:16px;padding:20px;box-sizing:border-box}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font:600 11px/14px 'Plus Jakarta Sans',system-ui,sans-serif;color:#566074;position:relative}
+.col{display:flex;flex-direction:column;gap:20px}
+.head{display:flex;flex-direction:column;gap:6px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.c{display:flex;flex-direction:column;gap:8px}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18.5 14.4c1.8.9 3 2.7 3 5.6"/></symbol>
+<symbol id="i-rupee" viewBox="0 0 24 24"><path d="M7 5h11M7 9.5h11M7 5c6 0 7.5 2 7.5 4.5S13 14 7 14l7.5 6"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v4l3 2"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+</defs></svg>
+<div style="width:1200px;box-sizing:border-box;padding:56px;display:flex;flex-direction:column;gap:56px;background:#F5F6F8;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#121826">
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<span class="num">PG RENT COLLECTION · PATTERNS</span>
+<h1 style="margin:0;font:700 36px/44px 'Plus Jakarta Sans',system-ui,sans-serif">How the screens are put together</h1>
+<p class="p" style="max-width:760px">The owner opens the dashboard to answer four things: who owes rent, who sent proof, what needs review, and what is confirmed. Every screen is arranged to answer them in that order.</p>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">01 · NAVIGATION</span><h2 class="h2">Five destinations, from the brief</h2><p class="p" style="max-width:760px">Overview, Tenants, Payments, Rent history and Settings. Account and plan details sit in the header and Settings. shadcn has no bottom bar, so it is a small component made from <span class="code">Button variant="ghost"</span>; on desktop the same five items become the shadcn <span class="code">Sidebar</span>.</p></div>
+<div style="background:#fff;border:1px solid #E3E6EB;border-radius:16px;display:flex;padding:0 8px 8px;max-width:390px">
+<div class="tab" style="color:#3340C9"><svg class="i"><use href="#i-home"/></svg>Overview</div>
+<div class="tab"><svg class="i"><use href="#i-users"/></svg>Tenants</div>
+<div class="tab"><svg class="i"><use href="#i-rupee"/></svg>Payments<span style="position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:99px;background:#B3261E;color:#fff;font:700 11px/18px 'Plus Jakarta Sans',system-ui,sans-serif;text-align:center">11</span></div>
+<div class="tab"><svg class="i"><use href="#i-history"/></svg>History</div>
+<div class="tab"><svg class="i"><use href="#i-sliders"/></svg>Settings</div>
+</div>
+<p class="m">The red count on Payments is the number of Submitted and Under review rent dues. Active tab uses primary; inactive uses muted text. Tab height 56 px plus the phone safe area.</p>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">02 · RESPONSIVE</span><h2 class="h2">One layout, three widths</h2></div>
+<div class="g3">
+<div class="card c"><p class="t">Phone · under 768 px</p><p class="m">One column, bottom bar. Totals 2 by 2. Tenants are rows with the status badge on the right. Detail and review open in a bottom <span class="code">Sheet</span>. No horizontal scrolling anywhere; only filter chips scroll sideways.</p></div>
+<div class="card c"><p class="t">Tablet · 768 to 1119 px</p><p class="m">24 px gutter. Four totals in one row. Sheets become centred dialogs. Rows show the phone number on a second line.</p></div>
+<div class="card c"><p class="t">Desktop · 1120 px and up</p><p class="m">Left <span class="code">Sidebar</span> with the same five items. Tenants and Rent history become a <span class="code">Table</span>. Tenant detail and submission review open in a right panel so the list stays visible.</p></div>
+</div>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">03 · SCALE</span><h2 class="h2">Built for 130 to 180 tenants</h2></div>
+<div class="g3">
+<div class="card c"><p class="t">Search and filter stay pinned</p><p class="m">Search by name or phone sits under the header. Filters: Active or Inactive, status, due date, overdue, reminders paused. Chips show counts.</p></div>
+<div class="card c"><p class="t">Sort by what needs action</p><p class="m">Default order: Under review, Submitted, Overdue, Pending by nearest due date, then Paid. Tenants have individual due dates, so the list never groups by calendar week.</p></div>
+<div class="card c"><p class="t">Load in pages of 30</p><p class="m">Rows load 30 at a time with a Load more button and a skeleton of 30 rows. Counts always reflect all tenants, not the loaded rows.</p></div>
+</div>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">04 · RULES FROM THE BRIEF</span><h2 class="h2">What the interface must never blur</h2></div>
+<div class="g2">
+<div class="card c"><p class="t">A screenshot is not a payment</p><p class="m">Submitted is blue and says "Not confirmed". Only Paid is green. Tenant-facing wording and owner-facing wording use the same four statuses.</p></div>
+<div class="card c"><p class="t">Mark as Paid is deliberate</p><p class="m">One confirm step that names the tenant, amount and due date, and tells the owner to check their bank or UPI records first. It is recorded with who and when.</p></div>
+<div class="card c"><p class="t">Due date and rental period are separate</p><p class="m">Shown as two lines wherever an rent due appears: "Due 10 Jan" and "Period 10 Jan to 9 Feb". Never merged into one date range.</p></div>
+<div class="card c"><p class="t">Extracted is not confirmed</p><p class="m">Amounts and references read from a screenshot sit in a grey box labelled "Read from screenshot, not verified", apart from the amount due.</p></div>
+<div class="card c"><p class="t">Reporting basis is stated</p><p class="m">Totals say "Rent due 1 Jan to 31 Jan, counted by due date". The period can be changed; the basis text changes with it.</p></div>
+<div class="card c"><p class="t">Plan limit is plain</p><p class="m">"148 of 200 active tenants" with a bar. At the limit, Add tenant is disabled with the reason beside it. No silent upgrade.</p></div>
+</div>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">05 · SCREENS AND STATES</span><h2 class="h2">What has to be designed</h2></div>
+<div class="g2">
+<div class="card c"><p class="t">Screens</p><p class="m">Sign in · Forgot and reset password · Overview · Tenants list · Add or edit tenant · Tenant detail (rent change with effective date, pause reminders, mark inactive) · Payments review queue · Submission detail · Rent history · Settings (WhatsApp connection, reminder schedule, grace period, plan, account).</p></div>
+<div class="card c"><p class="t">States for each</p><p class="m">Populated · empty (no tenants, no submissions, no rent dues in period, search with no results) · loading · error with recovery · disabled · success · WhatsApp disconnected · delivery failed · image processing failed · unreadable screenshot · duplicate reference · tenant deactivated · tenant limit reached.</p></div>
+</div>
+<div class="g3">
+<div class="card c"><p class="t">Open decisions shown as settings</p><p class="m">Grace period, reminder times, resend limit, month-end due dates and period end are drawn as editable settings with neutral placeholder values.</p></div>
+<div class="card c"><p class="t">Less text</p><p class="m">A row has a title and at most one support line. A screen has no intro paragraph. Warnings are one sentence. Longer explanations live in Settings or in the dialog that needs them.</p></div>
+<div class="card c"><p class="t">Out of scope</p><p class="m">No rooms or beds, electricity, partial payments, late fees, staff accounts or tenant login. None appears anywhere in the design.</p></div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":2300}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

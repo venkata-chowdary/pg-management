@@ -1,0 +1,200 @@
+{
+  "name": "PG Management - Rent Reminders - Send (Hourly)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "0 9-19 * * *" }] } },
+      "id": "4e9dcc61-05d1-4adf-a558-4e7604710393",
+      "name": "Every Hour 9 AM to 7 PM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [0, -16]
+    },
+    {
+      "parameters": {},
+      "id": "71109a83-a628-4646-bfc1-be31c29ddea3",
+      "name": "Run Now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 176]
+    },
+    {
+      "parameters": { "operation": "executeQuery", "query": "select * from private.claim_due_reminders(20);", "options": {} },
+      "id": "8ec63057-06df-4571-bd9a-f289618b5f1d",
+      "name": "Claim Due Reminders",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [224, 80],
+      "credentials": { "postgres": { "id": "K3oCMF59WkuoDPEV", "name": "PG Rent n8n_worker" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const row = $input.item.json;\nconst months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];\n\nfunction formatDate(iso) {\n  const parts = iso.split('-').map(Number);\n  return parts[2] + ' ' + months[parts[1] - 1] + ' ' + parts[0];\n}\n\nfunction previousDay(iso) {\n  const parts = iso.split('-').map(Number);\n  const day = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] - 1));\n  return day.getUTCFullYear() + '-' + String(day.getUTCMonth() + 1).padStart(2, '0') + '-' + String(day.getUTCDate()).padStart(2, '0');\n}\n\nconst amount = '₹' + (Number(row.amount_minor) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });\nconst dueDate = formatDate(row.due_date);\nconst period = formatDate(row.period_start) + ' to ' + formatDate(previousDay(row.period_end));\nconst offset = Number(row.day_offset);\nlet text;\n\nif (offset === -1) {\n  text = 'Hi ' + row.tenant_name + ', a gentle reminder from ' + row.workspace_name + ': your rent of ' + amount + ' is due tomorrow (' + dueDate + ') for ' + period + '.';\n} else if (offset < -1) {\n  text = 'Hi ' + row.tenant_name + ', a gentle reminder from ' + row.workspace_name + ': your rent of ' + amount + ' is due in ' + (-offset) + ' days (' + dueDate + ') for ' + period + '.';\n} else if (offset === 0) {\n  text = 'Hi ' + row.tenant_name + ', your rent of ' + amount + ' at ' + row.workspace_name + ' is due today (' + dueDate + ') for ' + period + '.';\n} else {\n  text = 'Hi ' + row.tenant_name + ', your rent of ' + amount + ' at ' + row.workspace_name + ' was due on ' + dueDate + ' (' + offset + ' days ago). Please pay at the earliest.';\n}\n\nif (row.payment_instructions) {\n  text += '\\n\\n' + row.payment_instructions;\n}\n\nif (row.rent_due_status === 'submitted' || row.rent_due_status === 'under_review') {\n  text += '\\n\\nWe have received your payment screenshot and it is being checked.';\n} else if (!row.payment_instructions) {\n  text += '\\n\\nOnce paid, please send a screenshot of the payment here.';\n}\n\nreturn {\n  json: {\n    reminder_event_id: row.reminder_event_id,\n    session_id: row.session_id,\n    phone: row.phone,\n    text: text,\n  },\n};"
+      },
+      "id": "a0f36b99-e329-4d67-bbd8-77ef8168d02a",
+      "name": "Write Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [448, 80]
+    },
+    {
+      "parameters": { "options": {} },
+      "id": "10e4b31d-e114-4996-bed7-2eb3812e6f4e",
+      "name": "Loop Over Reminders",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [672, 80]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const input = $input.item.json;\nconst phone = String(input.phone || '').replace(/\\D/g, '');\nconst problems = [];\nif (!input.reminder_event_id) problems.push('missing reminder_event_id');\nif (!input.session_id) problems.push('missing session_id');\nif (!/^[0-9]{10,15}$/.test(phone)) problems.push('phone must be 10 to 15 digits with country code');\nif (!input.text || !String(input.text).trim()) problems.push('missing text');\nif (String(input.text || '').length > 65000) problems.push('text too long');\nreturn {\n  json: {\n    reminder_event_id: input.reminder_event_id || '',\n    session_id: input.session_id || '',\n    to: phone + '@s.whatsapp.net',\n    text: input.text || '',\n    invalid_reason: problems.join('; '),\n  },\n};"
+      },
+      "id": "491cc416-c498-4190-8d1d-be2510383a15",
+      "name": "Prepare Send",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [896, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.invalid_reason }}",
+              "rightValue": "",
+              "operator": { "type": "string", "operation": "empty", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "60762355-6d30-40ba-83b8-f8ccf2416104",
+      "name": "Input Is Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1120, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.wapio.io/api/send-message",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wapioApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Idempotency-Key", "value": "={{ $json.reminder_event_id }}" },
+            { "name": "x-session-id", "value": "={{ $json.session_id }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session_id: $json.session_id, to: $json.to, text: $json.text }) }}",
+        "options": { "response": { "response": { "fullResponse": true, "neverError": true, "responseFormat": "json" } }, "timeout": 30000 }
+      },
+      "id": "be52b80e-3de9-4c91-b224-66b0d7c44659",
+      "name": "Send to Wapio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1344, -96],
+      "onError": "continueRegularOutput",
+      "credentials": { "wapioApi": { "id": "xU0Ydi6mvWPDtcjt", "name": "Wapio account" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const sent = $('Prepare Send').item.json;\nconst response = $input.item.json;\nconst base = { reminder_event_id: sent.reminder_event_id, text: sent.text, provider_message_id: '', retry_after: 0 };\n\nif (response.statusCode === undefined) {\n  const reason = response.error && (response.error.message || response.error.description || response.error);\n  return { json: { ...base, outcome: 'retry', error: ('no response from Wapio: ' + String(reason || 'unknown')).slice(0, 300) } };\n}\n\nconst status = Number(response.statusCode);\nconst body = response.body && typeof response.body === 'object' ? response.body : {};\nconst headers = response.headers || {};\nconst reasonCode = String(body.reason_code || '');\nconst description = status + ' ' + (reasonCode || body.message || '');\n\nif (status >= 200 && status < 300 && body.success !== false) {\n  return { json: { ...base, outcome: 'sent', provider_message_id: String((body.data && body.data.msgId) || ''), error: '' } };\n}\n\nconst limited = status === 429 || /rate_limited|cap_exceeded|overloaded/.test(reasonCode);\nif (limited) {\n  const waitSeconds = Number(headers['retry-after'] || body.retry_after_seconds || 60);\n  return { json: { ...base, outcome: 'rate_limited', retry_after: Math.min(Math.max(waitSeconds || 60, 1), 120), error: description.slice(0, 300) } };\n}\n\nif ([400, 404, 422].includes(status)) {\n  return { json: { ...base, outcome: 'permanent', error: description.slice(0, 300) } };\n}\n\nreturn { json: { ...base, outcome: 'retry', error: description.slice(0, 300) } };"
+      },
+      "id": "c011df97-9398-4de9-ba48-2e6e8edec9b4",
+      "name": "Sort Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1568, -96]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const sent = $input.item.json;\nreturn {\n  json: {\n    reminder_event_id: sent.reminder_event_id,\n    text: sent.text,\n    outcome: 'permanent',\n    provider_message_id: '',\n    error: ('invalid input: ' + sent.invalid_reason).slice(0, 300),\n    retry_after: 0,\n  },\n};"
+      },
+      "id": "34273a39-596b-412e-83a3-eb1daed170ea",
+      "name": "Invalid Input Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1568, 96]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select private.finish_reminder($1::uuid, $2::text, $3::text, $4::text, $5::text), $6::integer as retry_after;",
+        "options": {
+          "queryReplacement": "={{ [$json.reminder_event_id, $json.outcome, $json.provider_message_id || \"\", $json.error || \"\", $json.text || \"\", $json.retry_after || 0] }}"
+        }
+      },
+      "id": "2cc7543b-6709-4a74-a43d-da67e7730bda",
+      "name": "Record Result",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [1792, 0],
+      "credentials": { "postgres": { "id": "K3oCMF59WkuoDPEV", "name": "PG Rent n8n_worker" } }
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $json.retry_after > 0 ? $json.retry_after : 5 + Math.random() * 3 }}",
+        "unit": "seconds"
+      },
+      "id": "f2d547b1-9e2e-4a7d-b897-e8ec2569c83b",
+      "name": "Pause Between Sends",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [2016, 80]
+    },
+    {
+      "parameters": {},
+      "id": "46dd99e8-b7d6-499e-89e0-604b64dad2a0",
+      "name": "Workflow Failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 400]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select private.log_workflow_error($1::text, $2::text, $3::text, $4::text);",
+        "options": {
+          "queryReplacement": "={{ [$json.workflow.name, $json.execution.id, $json.execution.error.node ? $json.execution.error.node.name : \"\", $json.execution.error.message || \"\"] }}"
+        }
+      },
+      "id": "54d390c0-01ed-45fd-9617-32308935a8f0",
+      "name": "Log Error",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [224, 400],
+      "credentials": { "postgres": { "id": "K3oCMF59WkuoDPEV", "name": "PG Rent n8n_worker" } }
+    }
+  ],
+  "connections": {
+    "Every Hour 9 AM to 7 PM": { "main": [[{ "node": "Claim Due Reminders", "type": "main", "index": 0 }]] },
+    "Run Now": { "main": [[{ "node": "Claim Due Reminders", "type": "main", "index": 0 }]] },
+    "Claim Due Reminders": { "main": [[{ "node": "Write Message", "type": "main", "index": 0 }]] },
+    "Write Message": { "main": [[{ "node": "Loop Over Reminders", "type": "main", "index": 0 }]] },
+    "Loop Over Reminders": { "main": [null, [{ "node": "Prepare Send", "type": "main", "index": 0 }]] },
+    "Prepare Send": { "main": [[{ "node": "Input Is Valid", "type": "main", "index": 0 }]] },
+    "Input Is Valid": {
+      "main": [
+        [{ "node": "Send to Wapio", "type": "main", "index": 0 }],
+        [{ "node": "Invalid Input Result", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send to Wapio": { "main": [[{ "node": "Sort Result", "type": "main", "index": 0 }]] },
+    "Sort Result": { "main": [[{ "node": "Record Result", "type": "main", "index": 0 }]] },
+    "Invalid Input Result": { "main": [[{ "node": "Record Result", "type": "main", "index": 0 }]] },
+    "Record Result": { "main": [[{ "node": "Pause Between Sends", "type": "main", "index": 0 }]] },
+    "Pause Between Sends": { "main": [[{ "node": "Loop Over Reminders", "type": "main", "index": 0 }]] },
+    "Workflow Failed": { "main": [[{ "node": "Log Error", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" }
+}

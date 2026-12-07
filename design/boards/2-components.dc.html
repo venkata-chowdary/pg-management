@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Components</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.h2{font:700 24px/30px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#121826}
+.p{font:400 15px/22px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#566074}
+.t{font:600 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#121826}
+.b{font:600 15px/22px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#121826}
+.m{font:400 13px/18px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#566074}
+.code{font:500 12px/16px ui-monospace,Consolas,monospace;color:#232E9B;background:#E8EAFB;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.num{font:600 12px/16px 'Plus Jakarta Sans',system-ui,sans-serif;color:#3340C9;letter-spacing:.04em}
+.card{background:#fff;border:1px solid #E3E6EB;border-radius:16px;padding:20px;box-sizing:border-box}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font:600 13px/16px 'Plus Jakarta Sans',system-ui,sans-serif;white-space:nowrap;flex:none}
+.pill .i{width:14px;height:14px;stroke-width:2.25}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:12px;font:600 15px/20px 'Plus Jakarta Sans',system-ui,sans-serif;border:1.5px solid transparent;white-space:nowrap;box-sizing:border-box}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;font:600 13px/16px 'Plus Jakarta Sans',system-ui,sans-serif;border:1px solid #CBD0D9;background:#fff;color:#121826;white-space:nowrap;flex:none}
+.lab{font:600 12px/16px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.04em;color:#566074;margin:0 0 6px}
+.field{height:48px;border:1.5px solid #8A93A5;border-radius:12px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box;font:500 15px/22px 'Plus Jakarta Sans',system-ui,sans-serif;color:#121826}
+.av{width:40px;height:40px;border-radius:50%;background:#E8EAFB;color:#232E9B;display:flex;align-items:center;justify-content:center;font:700 14px/16px 'Plus Jakarta Sans',system-ui,sans-serif;flex:none}
+.amt{font:700 15px/22px 'Plus Jakarta Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#121826;margin:0}
+.col{display:flex;flex-direction:column;gap:20px}
+.head{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:72px;box-sizing:border-box}
+.sw{width:48px;height:28px;border-radius:999px;position:relative;flex:none}
+.sw i{position:absolute;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 17H2z"/><path d="M12 10v4M12 17v.01"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M3 17l5-5 4 4 3-3 6 5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+</defs></svg>
+<div style="width:1200px;box-sizing:border-box;padding:56px;display:flex;flex-direction:column;gap:56px;background:#F5F6F8;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#121826">
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<span class="num">PG RENT COLLECTION · COMPONENTS</span>
+<h1 style="margin:0;font:700 36px/44px 'Plus Jakarta Sans',system-ui,sans-serif">shadcn/ui components, restyled</h1>
+<p class="p" style="max-width:760px">Each part names the shadcn component it is built from and the variant or size added to it. Drawn at phone size; sample data is from a 148 tenant PG.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 32px">
+
+<div class="col">
+<div class="head"><span class="num">01 · BUTTON</span><h2 class="h2">One primary action per screen</h2><p class="m"><span class="code">Button</span> variants <span class="code">default</span> <span class="code">outline</span> <span class="code">ghost</span> <span class="code">destructive</span> · new size <span class="code">lg</span> 48 px</p></div>
+<div class="card col" style="gap:14px">
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<span class="btn" style="background:#3340C9;color:#fff"><svg class="i"><use href="#i-check"/></svg>Mark as Paid</span>
+<span class="btn" style="background:#fff;color:#3340C9;border-color:#3340C9">Open screenshot</span>
+<span class="btn" style="background:transparent;color:#3340C9">Cancel</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<span class="btn" style="background:#3340C9;color:#fff;height:40px;padding:0 16px;font-size:14px">Add tenant</span>
+<span class="btn" style="background:#fff;color:#B3261E;border-color:#E3B3AE;height:40px;padding:0 16px;font-size:14px">Mark inactive</span>
+<span class="btn" style="background:#ECEEF2;color:#6B7385;height:40px;padding:0 16px;font-size:14px">Disabled</span>
+</div>
+<p class="m">Default size is 40 px. Anything that changes money or tenant state uses <span class="code">lg</span>, 48 px.</p>
+</div>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">02 · BADGE</span><h2 class="h2">Status variants</h2><p class="m"><span class="code">Badge</span> new variants <span class="code">pending</span> <span class="code">submitted</span> <span class="code">review</span> <span class="code">paid</span> <span class="code">overdue</span> <span class="code">paused</span></p></div>
+<div class="card col" style="gap:14px">
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<span class="pill" style="background:#ECEEF2;color:#4A5366"><svg class="i"><use href="#i-clock"/></svg>Pending</span>
+<span class="pill" style="background:#E6EEFB;color:#1F5FBF"><svg class="i"><use href="#i-upload"/></svg>Submitted</span>
+<span class="pill" style="background:#FCEFD3;color:#8A5200"><svg class="i"><use href="#i-eye"/></svg>Under review</span>
+<span class="pill" style="background:#E1F4EA;color:#0B6B42"><svg class="i"><use href="#i-check"/></svg>Paid</span>
+<span class="pill" style="background:#FCE6E3;color:#B3261E"><svg class="i"><use href="#i-alert"/></svg>Overdue 6d</span>
+<span class="pill" style="background:#fff;border:1px solid #CBD0D9;color:#566074"><svg class="i"><use href="#i-cal"/></svg>Upcoming</span>
+<span class="pill" style="border:1.5px solid #8A93A5;color:#4A5366;background:#fff"><svg class="i"><use href="#i-pause"/></svg>Paused</span>
+</div>
+<p class="m">Always an icon plus a word. Overdue is shown beside Pending or Under review, never instead of them. Badges stay on one line and never truncate.</p>
+</div>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">03 · INPUT, SELECT, TOGGLE GROUP</span><h2 class="h2">Search first, filters second</h2><p class="m"><span class="code">Input</span> <span class="code">Label</span> <span class="code">Form</span> <span class="code">Popover + Calendar</span> <span class="code">ToggleGroup</span> for chips</p></div>
+<div class="card col" style="gap:16px">
+<div class="field" style="border-color:#CBD0D9;background:#F5F6F8"><svg class="i" style="color:#566074"><use href="#i-search"/></svg><span style="color:#566074">Search name or phone</span></div>
+<div style="display:flex;gap:8px;overflow:hidden">
+<span class="chip" style="background:#E8EAFB;border-color:#3340C9;color:#232E9B"><svg class="i" style="width:14px;height:14px"><use href="#i-check"/></svg>All 148</span>
+<span class="chip">Pending 29</span><span class="chip">Submitted 8</span><span class="chip">Under review 3</span><span class="chip">Paid 108</span>
+</div>
+<div><p class="lab">WHATSAPP NUMBER</p><div class="field" style="border-color:#B3261E"><span style="color:#566074">+91</span><span style="font-variant-numeric:tabular-nums">98765 4321</span></div><p class="m" style="margin-top:6px;color:#B3261E">Enter 10 digits. This number has 9.</p></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><p class="lab">MONTHLY RENT</p><div class="field"><span style="color:#566074">₹</span>9,000</div></div><div><p class="lab">DUE DATE EACH MONTH</p><div class="field" style="justify-content:space-between">10th<svg class="i" style="color:#566074"><use href="#i-cal"/></svg></div></div></div>
+</div>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">04 · ALERT AND ALERT DIALOG</span><h2 class="h2">Warnings are visible without hover</h2><p class="m"><span class="code">Alert</span> variants <span class="code">warning</span> <span class="code">destructive</span> · <span class="code">AlertDialog</span> for money actions</p></div>
+<div class="card col" style="gap:12px;padding:16px">
+<div style="display:flex;gap:12px;background:#FCEFD3;border-radius:12px;padding:12px 14px;color:#8A5200"><svg class="i" style="margin-top:1px"><use href="#i-alert"/></svg><div><p class="t" style="color:#5C3600">Duplicate reference</p><p class="m" style="color:#5C3600">This transaction reference matches a payment from Karthik Nair on 3 Jan.</p></div></div>
+<div style="display:flex;gap:12px;background:#FCE6E3;border-radius:12px;padding:12px 14px;color:#B3261E"><svg class="i" style="margin-top:1px"><use href="#i-chat"/></svg><div><p class="t" style="color:#7A1914">WhatsApp disconnected</p><p class="m" style="color:#7A1914">Reminders are not being sent. Reconnect to resume.</p></div></div>
+</div>
+</div>
+
+<div class="col" style="grid-column:1 / -1">
+<div class="head"><span class="num">05 · CARD</span><h2 class="h2">Period totals with their basis stated</h2><p class="m"><span class="code">Card</span> <span class="code">Progress</span> · tapping a tile opens Tenants with that filter</p></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+<div class="card" style="padding:16px"><p class="m">Expected</p><p style="margin:2px 0 0;font:700 26px/32px 'Plus Jakarta Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums">₹12,40,000</p><p class="m">148 rent dues</p></div>
+<div class="card" style="padding:16px"><p class="m" style="color:#0B6B42">Collected</p><p style="margin:2px 0 0;font:700 26px/32px 'Plus Jakarta Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#0B6B42">₹8,95,500</p><p class="m">108 Paid</p></div>
+<div class="card" style="padding:16px"><p class="m" style="color:#4A5366">Pending</p><p style="margin:2px 0 0;font:700 26px/32px 'Plus Jakarta Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#121826">₹3,44,500</p><p class="m">40 not yet Paid</p></div>
+<div class="card" style="padding:16px"><p class="m" style="color:#B3261E">Overdue</p><p style="margin:2px 0 0;font:700 26px/32px 'Plus Jakarta Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#B3261E">9</p><p class="m">rent dues past grace</p></div>
+</div>
+<div class="card" style="display:flex;flex-direction:column;gap:10px;padding:16px">
+<div style="display:flex;justify-content:space-between;gap:12px"><p class="t">Rent due 1 Jan to 31 Jan 2027</p><p class="t" style="font-variant-numeric:tabular-nums">72% collected</p></div>
+<div style="display:flex;height:12px;border-radius:999px;overflow:hidden;background:#ECEEF2"><div style="width:72%;background:#0B6B42"></div></div>
+<p class="m">Counted by due date. Pending is every rent due in this period that has reached its due date and is not yet Paid, including Submitted and Under review. Upcoming rent dues are not counted.</p>
+</div>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">06 · TENANT ROW</span><h2 class="h2">Name, rent, due date, status</h2><p class="m"><span class="code">Card</span> <span class="code">Avatar</span> <span class="code">Badge</span> · on desktop the same data becomes a <span class="code">Table</span></p></div>
+<div class="card" style="padding:0;overflow:hidden">
+<div class="row" style="border-bottom:1px solid #E3E6EB"><div class="av">RM</div><div style="flex:1;min-width:0"><p class="b">Rohan Mehta</p><p class="m">₹8,500 · due 5th</p></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="pill" style="background:#ECEEF2;color:#4A5366"><svg class="i"><use href="#i-clock"/></svg>Pending</span><span class="pill" style="background:#FCE6E3;color:#B3261E"><svg class="i"><use href="#i-alert"/></svg>Overdue 6d</span></div></div>
+<div class="row" style="border-bottom:1px solid #E3E6EB"><div class="av">AS</div><div style="flex:1;min-width:0"><p class="b">Ananya Singh</p><p class="m">₹9,000 · due 10th</p></div><span class="pill" style="background:#E6EEFB;color:#1F5FBF"><svg class="i"><use href="#i-upload"/></svg>Submitted</span></div>
+<div class="row" style="border-bottom:1px solid #E3E6EB"><div class="av">KN</div><div style="flex:1;min-width:0"><p class="b">Karthik Nair</p><p class="m">₹7,500 · due 8th</p></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="pill" style="background:#FCEFD3;color:#8A5200"><svg class="i"><use href="#i-eye"/></svg>Under review</span></div></div>
+<div class="row" style="border-bottom:1px solid #E3E6EB"><div class="av">PD</div><div style="flex:1;min-width:0"><p class="b">Priya Deshmukh</p><p class="m">₹8,000 · due 12th</p></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="pill" style="background:#ECEEF2;color:#4A5366"><svg class="i"><use href="#i-clock"/></svg>Pending</span><span class="pill" style="border:1.5px solid #8A93A5;color:#4A5366;background:#fff"><svg class="i"><use href="#i-pause"/></svg>Paused</span></div></div>
+<div class="row" style="opacity:.75"><div class="av" style="background:#ECEEF2;color:#566074">VR</div><div style="flex:1;min-width:0"><p class="b">Vikram Rao</p><p class="m">Moved out 31 Dec</p></div><span class="pill" style="background:#ECEEF2;color:#566074">Inactive</span></div>
+</div>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">07 · SUBMISSION CARD</span><h2 class="h2">Extracted values stay separate</h2><p class="m"><span class="code">Card</span> <span class="code">AspectRatio</span> <span class="code">Alert</span> <span class="code">Button</span></p></div>
+<div class="card col" style="gap:14px">
+<div style="display:flex;gap:14px">
+<div style="width:92px;height:122px;border-radius:12px;background:#ECEEF2;border:1px solid #E3E6EB;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#566074;flex:none"><svg class="i" style="width:28px;height:28px"><use href="#i-image"/></svg><span class="m" style="font-size:12px">Open</span></div>
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="pill" style="background:#E6EEFB;color:#1F5FBF;align-self:flex-start"><svg class="i"><use href="#i-upload"/></svg>Submitted</span><p class="b">Ananya Singh</p><p class="m">Sent today, 11:42 am</p><p class="m">For rent due 10 Jan</p><p class="m">Period 10 Jan to 9 Feb</p></div>
+</div>
+<div style="background:#F5F6F8;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+<p class="lab" style="margin:0">READ FROM SCREENSHOT · NOT VERIFIED</p>
+<div style="display:flex;justify-content:space-between"><span class="m">Amount</span><span class="amt">₹9,000</span></div>
+<div style="display:flex;justify-content:space-between"><span class="m">Reference</span><span class="amt" style="font-weight:600">4023 8801 2217</span></div>
+<div style="display:flex;justify-content:space-between"><span class="m">Date</span><span class="amt" style="font-weight:600">10 Jan, 11:38 am</span></div>
+<div style="display:flex;justify-content:space-between"><span class="m">Amount due</span><span class="amt" style="font-weight:600">₹9,000</span></div>
+</div>
+<div style="display:flex;gap:12px"><span class="btn" style="background:#3340C9;color:#fff;flex:1.3"><svg class="i"><use href="#i-check"/></svg>Mark as Paid</span><span class="btn" style="background:#fff;color:#3340C9;border-color:#3340C9;flex:1">Open image</span></div>
+</div>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">08 · ALERT DIALOG</span><h2 class="h2">Mark as Paid is deliberate</h2><p class="m"><span class="code">AlertDialog</span> on tablet and desktop, <span class="code">Sheet side="bottom"</span> on phone</p></div>
+<div class="card" style="padding:0;overflow:hidden;background:#C9CDD6">
+<div style="height:36px"></div>
+<div style="background:#fff;border-radius:24px 24px 0 0;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 -8px 24px rgba(18,24,38,.14)">
+<div style="width:40px;height:4px;border-radius:99px;background:#CBD0D9;align-self:center"></div>
+<p style="margin:0;font:600 17px/24px 'Plus Jakarta Sans',system-ui,sans-serif">Mark ₹9,000 from Ananya Singh as Paid?</p>
+<p class="p">Rent due 10 Jan. Confirm only after you see this amount in your bank or UPI records. A screenshot does not prove the money arrived.</p>
+<span class="btn" style="background:#3340C9;color:#fff">Yes, I received it</span>
+<span class="btn" style="background:transparent;color:#3340C9">Go back</span>
+</div>
+</div>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">09 · SWITCH</span><h2 class="h2">Reminders and pausing</h2><p class="m"><span class="code">Switch</span> <span class="code">Select</span> · times and day counts are settings; defaults are open decisions</p></div>
+<div class="card" style="padding:0;overflow:hidden">
+<div class="row" style="border-bottom:1px solid #E3E6EB"><div style="flex:1"><p class="b">Before due date</p><p class="m">3 days before, 9:00 am</p></div><div class="sw" style="background:#3340C9"><i style="right:3px"></i></div></div>
+<div class="row" style="border-bottom:1px solid #E3E6EB"><div style="flex:1"><p class="b">On due date</p><p class="m">9:00 am</p></div><div class="sw" style="background:#3340C9"><i style="right:3px"></i></div></div>
+<div class="row" style="border-bottom:1px solid #E3E6EB"><div style="flex:1"><p class="b">After due date</p><p class="m">Every 2 days until Paid</p></div><div class="sw" style="background:#3340C9"><i style="right:3px"></i></div></div>
+<div class="row"><div style="flex:1"><p class="b">Pause for Priya Deshmukh</p><p class="m">Stops reminders. Rent record is unchanged.</p></div><div class="sw" style="background:#8A93A5"><i style="left:3px"></i></div></div>
+</div>
+</div>
+
+<div class="col">
+<div class="head"><span class="num">10 · PROGRESS, SONNER, SKELETON</span><h2 class="h2">Plan usage, toast, loading</h2></div>
+<div class="card col" style="gap:8px;padding:16px"><div style="display:flex;justify-content:space-between"><p class="t">Active tenants</p><p class="t" style="font-variant-numeric:tabular-nums">148 of 200</p></div><div style="height:10px;border-radius:99px;background:#ECEEF2;overflow:hidden"><div style="width:74%;height:100%;background:#3340C9"></div></div><p class="m">Inactive tenants are not counted.</p></div>
+<div style="display:flex;align-items:center;gap:12px;background:#121826;color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 8px 24px rgba(18,24,38,.14)"><svg class="i" style="color:#7DD3A8"><use href="#i-check"/></svg><span style="flex:1;font:500 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif">Marked Paid · Ananya Singh</span></div>
+<div class="card" style="padding:0;overflow:hidden"><div class="row"><div style="width:40px;height:40px;border-radius:50%;background:#ECEEF2;flex:none"></div><div style="flex:1;display:flex;flex-direction:column;gap:8px"><div style="height:14px;width:55%;border-radius:6px;background:#ECEEF2"></div><div style="height:12px;width:80%;border-radius:6px;background:#ECEEF2"></div></div><div style="width:76px;height:28px;border-radius:99px;background:#ECEEF2"></div></div></div>
+<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:20px"><div style="width:48px;height:48px;border-radius:50%;background:#E8EAFB;color:#3340C9;display:flex;align-items:center;justify-content:center"><svg class="i" style="width:24px;height:24px"><use href="#i-image"/></svg></div><p class="t">No submissions to review</p><p class="m">When a tenant sends a payment screenshot on WhatsApp, it appears here.</p></div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":3100}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

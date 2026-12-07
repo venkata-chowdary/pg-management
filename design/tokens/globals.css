@@ -1,0 +1,41 @@
+/* shadcn/ui theme for the PG rent dashboard. Paste over :root in app/globals.css. */
+:root {
+  --background: #F5F6F8;
+  --foreground: #121826;
+  --card: #FFFFFF;
+  --card-foreground: #121826;
+  --popover: #FFFFFF;
+  --popover-foreground: #121826;
+  --primary: #3340C9;
+  --primary-foreground: #FFFFFF;
+  --secondary: #ECEEF2;
+  --secondary-foreground: #121826;
+  --muted: #ECEEF2;
+  --muted-foreground: #566074;
+  --accent: #E8EAFB;
+  --accent-foreground: #232E9B;
+  --destructive: #B3261E;
+  --border: #E3E6EB;
+  --input: #8A93A5;
+  --ring: #3340C9;
+  --radius: 0.75rem; /* sm 8 · md 10 · lg 12 · xl 16 */
+  --chart-1: #3340C9; --chart-2: #0B6B42; --chart-3: #8A5200; --chart-4: #B3261E; --chart-5: #566074;
+
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #121826;
+  --sidebar-primary: #3340C9;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #E8EAFB;
+  --sidebar-accent-foreground: #232E9B;
+  --sidebar-border: #E3E6EB;
+  --sidebar-ring: #3340C9;
+
+  /* rent statuses: not part of shadcn. Used by the Badge variants. */
+  --status-pending: #4A5366;       --status-pending-soft: #ECEEF2;
+  --status-submitted: #1F5FBF;     --status-submitted-soft: #E6EEFB;
+  --status-review: #8A5200;        --status-review-soft: #FCEFD3;
+  --status-paid: #0B6B42;          --status-paid-soft: #E1F4EA;
+  --status-overdue: #B3261E;       --status-overdue-soft: #FCE6E3;
+}
+
+body { font-family: var(--font-jakarta), system-ui, sans-serif; font-variant-numeric: tabular-nums; }

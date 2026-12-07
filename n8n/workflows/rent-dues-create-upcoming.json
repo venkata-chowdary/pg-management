@@ -1,0 +1,64 @@
+{
+  "name": "PG Management - Rent Dues - Create Upcoming (Daily 6 AM)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "triggerAtHour": 6 }] }, "misfirePolicy": "coalesce" },
+      "id": "c07814ed-8103-44e1-8142-541a3eba387f",
+      "name": "Every Morning 6 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select (private.generate_rent_dues(2, 2) ->> 'created')::integer as created;",
+        "options": {}
+      },
+      "id": "ae04672e-6df8-42ee-8089-52eb3d8f3da9",
+      "name": "Create Upcoming Rent Dues",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [224, 96],
+      "credentials": { "postgres": { "id": "K3oCMF59WkuoDPEV", "name": "PG Rent n8n_worker" } }
+    },
+    {
+      "parameters": {},
+      "id": "47f22c95-d8d6-4bd3-83f3-550c3ef51622",
+      "name": "Run Now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 192]
+    },
+    {
+      "parameters": {},
+      "id": "5015f0f0-5334-4e61-9166-216ed246cc30",
+      "name": "Workflow Failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 400]
+    },
+    {
+      "parameters": {
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "select private.log_workflow_error($1::text, $2::text, $3::text, $4::text);",
+        "options": {
+          "queryReplacement": "={{ [$json.workflow.name, $json.execution.id, $json.execution.error.node ? $json.execution.error.node.name : \"\", $json.execution.error.message || \"\"] }}"
+        }
+      },
+      "id": "d6d0a711-5047-4f79-84fc-9f30ee8cf630",
+      "name": "Log Error",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [260, 400],
+      "credentials": { "postgres": { "id": "K3oCMF59WkuoDPEV", "name": "PG Rent n8n_worker" } }
+    }
+  ],
+  "connections": {
+    "Every Morning 6 AM": { "main": [[{ "node": "Create Upcoming Rent Dues", "type": "main", "index": 0 }]] },
+    "Run Now": { "main": [[{ "node": "Create Upcoming Rent Dues", "type": "main", "index": 0 }]] },
+    "Workflow Failed": { "main": [[{ "node": "Log Error", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" }
+}
