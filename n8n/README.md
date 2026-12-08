@@ -12,6 +12,20 @@ Two workflows are live in n8n (not published yet). Both use the `PG Rent n8n_wor
 
 Each workflow has an Error Trigger followed by a "Log Error" node that writes the failure to `workflow_errors`.
 
+## Settings and connection health (Phase 8)
+
+No workflow changed in Phase 8. An owner changes the reminder days, sending window and grace period in the dashboard (`update_reminder_settings`), and the workflows pick the new values up on their next run because the database functions read them from `workspaces` every time:
+
+| Workflow | Reads from the database each run |
+|---|---|
+| Rent Reminders - Send (Hourly) | `reminder_offsets`, `send_window_start`, `send_window_end` (inside `private.claim_due_reminders`) |
+| Escalation - Overdue Alerts | `grace_days`, `send_window_start`, `send_window_end` (inside `private.worker_create_overdue_notifications` and `private.worker_claim_overdue_alerts`) |
+| Rent Dues - Create Upcoming (Daily 6 AM) | none of these |
+
+Workflows that already run at fixed hours (reminders 9:00 to 19:00, alerts from 10:00) still decide when n8n wakes up. The saved sending window only decides what each run may send. A window outside those hours has no effect until the schedule trigger is changed.
+
+Waiting for the parked health check workflow, not built yet: `private.worker_list_integrations_to_check()` lists the Wapio sessions, and `private.worker_record_connection_status(session_id, 'connected' | 'disconnected')` saves the result and creates one `whatsapp_disconnected` notification per outage. Until a workflow calls it, nothing sets the connection status. When it is built, a Wapio error or timeout must be logged to `workflow_errors` and must never be recorded as `disconnected`. Both functions are granted to `n8n_worker` only.
+
 ## Send outcomes (inside the reminders workflow)
 
 | outcome | Meaning |
