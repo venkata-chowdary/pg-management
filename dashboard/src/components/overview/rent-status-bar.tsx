@@ -1,10 +1,22 @@
+import { formatRupeesCompact } from "@/lib/format";
+
 type StatusSegment = {
   label: string;
   amountMinor: number;
   color: string;
 };
 
-export function RentStatusBar({ segments, percentCollected }: { segments: StatusSegment[]; percentCollected: number }) {
+export function RentStatusBar({
+  segments,
+  percentCollected,
+  notDueYetCount,
+  notDueYetMinor,
+}: {
+  segments: StatusSegment[];
+  percentCollected: number;
+  notDueYetCount: number;
+  notDueYetMinor: number;
+}) {
   const totalMinor = segments.reduce((sum, segment) => sum + segment.amountMinor, 0);
 
   return (
@@ -34,6 +46,12 @@ export function RentStatusBar({ segments, percentCollected }: { segments: Status
           </li>
         ))}
       </ul>
+
+      {notDueYetCount > 0 ? (
+        <p className="text-[13px] leading-[18px] text-muted-foreground">
+          Includes {formatRupeesCompact(notDueYetMinor)} from {notDueYetCount} {notDueYetCount === 1 ? "tenant" : "tenants"} whose rent is not due yet.
+        </p>
+      ) : null}
     </section>
   );
 }

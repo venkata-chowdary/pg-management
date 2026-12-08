@@ -60,7 +60,7 @@ export default async function PaymentDetailPage({ params }: PageProps<"/payments
         {submission?.status === "failed" ? (
           <div className="flex gap-3 rounded-xl bg-status-not-verified-soft p-3 text-status-not-verified">
             <EyeIcon className="mt-px size-[22px] shrink-0" strokeWidth={1.75} />
-            <p className="text-[13px] leading-[18px]">{submission.review_reason || "The screenshot could not be verified."}</p>
+            <p className="text-[13px] leading-[18px]">{submission.review_reason || "No reason recorded."}</p>
           </div>
         ) : null}
 

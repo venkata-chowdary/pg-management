@@ -16,6 +16,7 @@ export const getWorkspaceContext = cache(async () => {
     .from("memberships")
     .select("workspaces(id, name)")
     .eq("user_id", user.id)
+    .order("created_at", { ascending: true })
     .limit(1)
     .maybeSingle();
 

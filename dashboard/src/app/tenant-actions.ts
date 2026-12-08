@@ -144,6 +144,8 @@ export async function changeRentAction(previousState: unknown, formData: FormDat
     };
   }
 
+  revalidatePath("/tenants");
+  revalidatePath("/overview");
   revalidatePath(`/tenants/${tenantId}`);
   return { done: true, fieldErrors: {}, error: "" };
 }
@@ -172,6 +174,8 @@ export async function deactivateTenantAction(previousState: unknown, formData: F
   }
 
   revalidatePath("/tenants");
+  revalidatePath("/overview");
+  revalidatePath("/payments");
   revalidatePath(`/tenants/${tenantId}`);
   return { done: true, fieldErrors: {}, error: "" };
 }
@@ -183,6 +187,7 @@ export async function setRemindersPausedAction(tenantId: string, paused: boolean
     return { error: describeDatabaseError(error).message };
   }
 
+  revalidatePath("/tenants");
   revalidatePath(`/tenants/${tenantId}`);
   return { error: "" };
 }

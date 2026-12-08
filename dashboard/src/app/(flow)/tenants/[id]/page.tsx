@@ -10,7 +10,7 @@ import { ReminderSwitch } from "@/components/tenants/reminder-switch";
 import { RentStatusBadge } from "@/components/tenants/tenant-row";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { addDaysToIso, formatInitials, formatLongDate, formatPeriodRange, formatPhone, formatRupees, formatShortDate, getTodayIso, minorToRupees } from "@/lib/format";
+import { addDaysToIso, formatInitials, formatLongDate, formatPeriodRange, formatPhone, formatRupees, formatRupeesOrDash, formatShortDate, getTodayIso, minorToRupees } from "@/lib/format";
 import { dueDatesAfter } from "@/lib/rent-dates";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 
@@ -97,7 +97,7 @@ export default async function TenantDetailPage({ params }: PageProps<"/tenants/[
     <>
       <FlowTopBar title="Tenant" backHref="/tenants">
         {tenant.active ? (
-          <Link href={`/tenants/${id}/edit`} className={`${buttonVariants({ variant: "ghost" })} gap-1.5 px-3`}>
+          <Link href={`/tenants/${id}/edit`} className={`${buttonVariants({ variant: "ghost" })} h-11 gap-1.5 px-3`}>
             <PencilIcon className="size-[18px]" strokeWidth={1.75} />
             Edit
           </Link>
@@ -111,7 +111,7 @@ export default async function TenantDetailPage({ params }: PageProps<"/tenants/[
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-[17px] leading-6 font-semibold">{fullName}</h2>
             <p className="text-[13px] leading-[18px] text-muted-foreground tabular-nums">
-              {tenant.active ? formatPhone(tenant.phone ?? "") : `Moved out ${formatShortDate(tenant.move_out_date ?? today)}`}
+              {tenant.active ? formatPhone(tenant.phone ?? "") : `Moved out ${tenant.move_out_date ? formatShortDate(tenant.move_out_date) : "date not recorded"}`}
             </p>
           </div>
           {tenant.active ? null : <Badge variant="inactive">Inactive</Badge>}
@@ -122,7 +122,7 @@ export default async function TenantDetailPage({ params }: PageProps<"/tenants/[
             <div>
               <p className="text-[13px] leading-[18px] text-muted-foreground">Current rent due</p>
               <p className="text-[28px] leading-[34px] font-bold tabular-nums">
-                {hasRentDue ? formatRupees(tenant.rent_due_amount_minor ?? 0) : formatRupees(tenant.current_rent_minor ?? 0)}
+                {hasRentDue ? formatRupeesOrDash(tenant.rent_due_amount_minor) : formatRupeesOrDash(tenant.current_rent_minor)}
               </p>
             </div>
             <RentStatusBadge label={tenant.display_label} />
@@ -148,12 +148,12 @@ export default async function TenantDetailPage({ params }: PageProps<"/tenants/[
             <p className="text-[13px] leading-[18px] text-muted-foreground">No rent due yet</p>
           )}
           {tenant.active && tenant.rent_due_id && (tenant.rent_due_status === "unpaid" || tenant.rent_due_status === "not_verified") ? (
-            <MarkAsPaidButton rentDueId={tenant.rent_due_id} tenantId={id} tenantName={tenant.full_name ?? ""} amountText={formatRupees(tenant.rent_due_amount_minor ?? 0)} />
+            <MarkAsPaidButton rentDueId={tenant.rent_due_id} tenantId={id} tenantName={tenant.full_name ?? ""} amountText={formatRupeesOrDash(tenant.rent_due_amount_minor)} />
           ) : null}
           {tenant.display_label === "not_verified" ? (
             <div className="flex gap-3 rounded-xl bg-status-not-verified-soft p-3 text-status-not-verified">
               <EyeIcon className="mt-px size-[22px] shrink-0" strokeWidth={1.75} />
-              <p className="text-[13px] leading-[18px]">{failureReason || "The screenshot could not be verified."}</p>
+              <p className="text-[13px] leading-[18px]">{failureReason || "No reason recorded."}</p>
             </div>
           ) : null}
         </section>
@@ -198,7 +198,7 @@ export default async function TenantDetailPage({ params }: PageProps<"/tenants/[
 
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-[17px] leading-6 font-semibold">Rent history</h3>
-          <Link href={`/rent-history?tenant=${id}`} className="text-sm font-semibold text-primary outline-none focus-visible:underline">
+          <Link href={`/rent-history?tenant=${id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary outline-none focus-visible:underline">
             See all
           </Link>
         </div>
@@ -209,7 +209,7 @@ export default async function TenantDetailPage({ params }: PageProps<"/tenants/[
             {dues.map((due) => (
               <div key={due.id} className="flex min-h-14 items-center gap-3 px-3.5 py-2.5">
                 <p className="min-w-0 flex-1 truncate text-sm font-semibold">Rent due {formatShortDate(due.due_date ?? "")}</p>
-                <p className="text-[15px] leading-[22px] font-bold tabular-nums">{formatRupees(due.amount_minor ?? 0)}</p>
+                <p className="text-[15px] leading-[22px] font-bold tabular-nums">{formatRupeesOrDash(due.amount_minor)}</p>
                 <RentStatusBadge label={due.display_label} />
               </div>
             ))}
@@ -221,7 +221,7 @@ export default async function TenantDetailPage({ params }: PageProps<"/tenants/[
           {activity.map((event) => {
             const details = (event.details ?? {}) as { amount_minor?: number };
             const label =
-              event.action === "rent_changed" ? `Rent changed to ${formatRupees(details.amount_minor ?? 0)}` : (activityLabels[event.action] ?? event.action);
+              event.action === "rent_changed" ? `Rent changed to ${formatRupeesOrDash(details.amount_minor)}` : (activityLabels[event.action] ?? event.action);
             return (
               <div key={event.id} className="flex min-h-11 items-center justify-between gap-3 py-2.5">
                 <span className="text-sm font-semibold">{label}</span>

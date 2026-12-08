@@ -4,7 +4,7 @@ import { AlertTriangleIcon, PauseIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TenantRow } from "@/lib/tenant-filters";
-import { formatInitials, formatOrdinal, formatRupees, formatShortDate } from "@/lib/format";
+import { formatInitials, formatOrdinal, formatRupeesOrDash, formatShortDate } from "@/lib/format";
 import { parseRentStatus, rentStatuses } from "@/lib/rent-status";
 
 export function RentStatusBadge({ label }: { label: string | null }) {
@@ -17,7 +17,7 @@ export function RentStatusBadge({ label }: { label: string | null }) {
 
 export function TenantListRow({ tenant }: { tenant: TenantRow }) {
   const daysLate = tenant.active && tenant.overdue_days !== null ? Number(tenant.overdue_days) : 0;
-  const rentAmount = formatRupees(tenant.current_rent_minor ?? 0);
+  const rentAmount = formatRupeesOrDash(tenant.current_rent_minor);
   const isPaused = tenant.active && tenant.reminders_paused;
   const dueText =
     !tenant.active && tenant.move_out_date

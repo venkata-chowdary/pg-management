@@ -13,6 +13,7 @@ export default function MessageTextsPage() {
     <>
       <FlowTopBar title="Message texts" backHref="/settings" />
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-3 p-4 md:p-6">
+        <p className="text-[13px] leading-[18px] text-muted-foreground">Sample messages. Your tenants see their own name, amount and dates.</p>
         {messageTexts.map((message) => (
           <Card key={message.title} className="gap-1.5 p-4">
             <p className="text-[13px] leading-[18px] font-semibold text-muted-foreground">{message.title}</p>

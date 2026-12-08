@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { AlertTriangleIcon, BellIcon, BellOffIcon, CheckIcon, EyeIcon, PhoneOffIcon, TriangleAlertIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -97,7 +98,11 @@ export function NotificationsBell({ workspaceId, unreadCount }: { workspaceId: s
     const supabase = createSupabaseBrowserClient();
     if (!item.read_at) {
       setItems((current) => current.map((entry) => (entry.id === item.id ? { ...entry, read_at: new Date().toISOString() } : entry)));
-      await supabase.rpc("mark_notifications_read", { notification_ids: [item.id] });
+      const { error } = await supabase.rpc("mark_notifications_read", { notification_ids: [item.id] });
+      if (error) {
+        setItems((current) => current.map((entry) => (entry.id === item.id ? { ...entry, read_at: null } : entry)));
+        toast.error("Could not mark this as read. Try again.");
+      }
       router.refresh();
     }
     const target =
@@ -115,7 +120,12 @@ export function NotificationsBell({ workspaceId, unreadCount }: { workspaceId: s
   async function markAllRead() {
     const supabase = createSupabaseBrowserClient();
     setItems((current) => current.map((entry) => ({ ...entry, read_at: entry.read_at ?? new Date().toISOString() })));
-    await supabase.rpc("mark_all_notifications_read");
+    const previousItems = items;
+    const { error } = await supabase.rpc("mark_all_notifications_read");
+    if (error) {
+      setItems(previousItems);
+      toast.error("Could not mark all as read. Try again.");
+    }
     router.refresh();
   }
 

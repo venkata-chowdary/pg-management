@@ -24,5 +24,6 @@ export async function saveReminderSettingsAction(settings: {
   }
 
   revalidatePath("/settings");
+  revalidatePath("/overview");
   return { error: "" };
 }
