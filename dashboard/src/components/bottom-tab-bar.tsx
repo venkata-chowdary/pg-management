@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { navItems } from "@/components/nav-items";
 
-export function BottomTabBar() {
+export function BottomTabBar({ notVerifiedCount }: { notVerifiedCount: number }) {
   const pathname = usePathname();
 
   return (
@@ -26,6 +26,11 @@ export function BottomTabBar() {
           >
             <item.icon className="size-[22px]" strokeWidth={1.75} />
             {item.shortLabel}
+            {item.href === "/payments" && notVerifiedCount > 0 ? (
+              <span className="absolute top-1.5 left-1/2 ml-2 min-w-[18px] rounded-full bg-status-not-verified px-1 text-center text-[11px] leading-[18px] font-bold text-white">
+                {notVerifiedCount}
+              </span>
+            ) : null}
           </Link>
         );
       })}

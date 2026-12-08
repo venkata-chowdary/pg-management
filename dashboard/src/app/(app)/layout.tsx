@@ -7,6 +7,8 @@ import { BottomTabBar } from "@/components/bottom-tab-bar";
 import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { signOutAction } from "@/app/(auth)/actions";
+import { AutoRefresh } from "@/components/auto-refresh";
+import { countNotVerified } from "@/lib/payments";
 import { getWorkspaceContext } from "@/lib/workspace";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
@@ -31,13 +33,16 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     );
   }
 
+  const notVerifiedCount = await countNotVerified();
+
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <AutoRefresh seconds={60} />
+      <AppSidebar notVerifiedCount={notVerifiedCount} />
       <SidebarInset>
         <AppHeader workspaceName={context.workspace.name} userEmail={context.user.email ?? ""} />
         <main className="flex-1 p-4 pb-24 md:p-6 md:pb-24 min-[1120px]:pb-6">{children}</main>
-        <BottomTabBar />
+        <BottomTabBar notVerifiedCount={notVerifiedCount} />
       </SidebarInset>
     </SidebarProvider>
   );

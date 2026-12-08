@@ -34,6 +34,7 @@ shadcn/ui is the component foundation. Components come from the shadcn CLI and a
 7. `7-add-tenant`, `8a`, `8b`: Add tenant, Tenant detail, Change rent and Mark inactive (Phase 2)
 8. `9a`, `9b`: Payments queue and its states (Phases 4 and 5)
 9. `10a` to `10c`: Submission detail, needs-a-check variant, image viewer, Mark as Paid confirm and result (Phases 5 and 6)
+10. `11a` to `11e`: Rent history (phone, desktop table, states) and Notifications (sheet, states) (Phase 7)
 
 ## Statuses (from the brief)
 

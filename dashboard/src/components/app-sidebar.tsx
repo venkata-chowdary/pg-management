@@ -15,7 +15,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-export function AppSidebar() {
+export function AppSidebar({ notVerifiedCount = 0 }: { notVerifiedCount?: number }) {
   const pathname = usePathname();
 
   return (
@@ -40,6 +40,11 @@ export function AppSidebar() {
                   >
                     <item.icon strokeWidth={1.75} className="size-5 transition-colors group-data-active/nav:text-primary" />
                     <span>{item.label}</span>
+                    {item.href === "/payments" && notVerifiedCount > 0 ? (
+                      <span className="ml-auto min-w-[20px] rounded-full bg-status-not-verified px-1.5 text-center text-xs leading-5 font-bold text-white">
+                        {notVerifiedCount}
+                      </span>
+                    ) : null}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               );

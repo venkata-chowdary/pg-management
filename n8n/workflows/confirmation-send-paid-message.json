@@ -1,0 +1,496 @@
+{
+  "name": "PG Management - Confirmation - Send Paid Message",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "e1000001-0000-4000-8000-000000000001",
+      "name": "Every Minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -16
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e1000001-0000-4000-8000-000000000002",
+      "name": "Run Now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select * from private.worker_claim_confirmation_messages(10);",
+        "options": {}
+      },
+      "id": "e1000001-0000-4000-8000-000000000003",
+      "name": "Claim Confirmation Messages",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        224,
+        80
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e1000001-0000-4000-8000-000000000004",
+      "name": "Loop Over Messages",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const input = $input.item.json;\nconst phone = String(input.phone || '').replace(/\\D/g, '');\nconst problems = [];\nif (!input.message_log_id) problems.push('missing message_log_id');\nif (!input.session_id) problems.push('missing session_id');\nif (!/^[0-9]{10,15}$/.test(phone)) problems.push('phone must be 10 to 15 digits with country code');\nif (!input.message_text || !String(input.message_text).trim()) problems.push('missing message_text');\nreturn {\n  json: {\n    message_log_id: input.message_log_id || '',\n    session_id: input.session_id || '',\n    to: phone + '@s.whatsapp.net',\n    text: input.message_text || '',\n    invalid_reason: problems.join('; '),\n  },\n};"
+      },
+      "id": "e1000001-0000-4000-8000-000000000005",
+      "name": "Prepare Send",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.invalid_reason }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e1000001-0000-4000-8000-000000000006",
+      "name": "Input Is Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.wapio.io/api/send-message",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wapioApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.message_log_id }}"
+            },
+            {
+              "name": "x-session-id",
+              "value": "={{ $json.session_id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session_id: $json.session_id, to: $json.to, text: $json.text }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "e1000001-0000-4000-8000-000000000007",
+      "name": "Send to Wapio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        -96
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "wapioApi": {
+          "id": "xU0Ydi6mvWPDtcjt",
+          "name": "Wapio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const sent = $('Prepare Send').item.json;\nconst response = $input.item.json;\nconst base = { message_log_id: sent.message_log_id, provider_message_id: '' };\n\nif (response.statusCode === undefined) {\n  const reason = response.error && (response.error.message || response.error.description || response.error);\n  return { json: { ...base, outcome: 'failed', error: ('no response from Wapio: ' + String(reason || 'unknown')).slice(0, 300) } };\n}\n\nconst status = Number(response.statusCode);\nconst body = response.body && typeof response.body === 'object' ? response.body : {};\nconst description = status + ' ' + (String(body.reason_code || '') || body.message || '');\n\nif (status >= 200 && status < 300 && body.success !== false) {\n  return { json: { ...base, outcome: 'sent', provider_message_id: String((body.data && body.data.msgId) || ''), error: '' } };\n}\n\nreturn { json: { ...base, outcome: 'failed', error: description.slice(0, 300) } };"
+      },
+      "id": "e1000001-0000-4000-8000-000000000008",
+      "name": "Sort Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const input = $input.item.json;\nreturn { json: { message_log_id: input.message_log_id, provider_message_id: '', outcome: 'failed', error: ('invalid input: ' + input.invalid_reason).slice(0, 300) } };"
+      },
+      "id": "e1000001-0000-4000-8000-000000000009",
+      "name": "Invalid Input Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.outcome }}",
+              "rightValue": "sent",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e1000001-0000-4000-8000-00000000000a",
+      "name": "Was Sent",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select private.worker_mark_message_sent($1::uuid, $2::text);",
+        "options": {
+          "queryReplacement": "={{ [$json.message_log_id, $json.provider_message_id || \"\"] }}"
+        }
+      },
+      "id": "e1000001-0000-4000-8000-00000000000b",
+      "name": "Mark Sent",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1792,
+        -80
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select private.worker_mark_message_failed($1::uuid, $2::text);",
+        "options": {
+          "queryReplacement": "={{ [$json.message_log_id, $json.error || \"\"] }}"
+        }
+      },
+      "id": "e1000001-0000-4000-8000-00000000000c",
+      "name": "Mark Failed",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1792,
+        120
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ 3 + Math.random() * 2 }}",
+        "unit": "seconds"
+      },
+      "id": "e1000001-0000-4000-8000-00000000000d",
+      "name": "Pause Between Sends",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e1000001-0000-4000-8000-00000000000e",
+      "name": "Workflow Failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select private.log_workflow_error($1::text, $2::text, $3::text, $4::text);",
+        "options": {
+          "queryReplacement": "={{ [$json.workflow.name, $json.execution.id, $json.execution.error.node ? $json.execution.error.node.name : \"\", $json.execution.error.message || \"\"] }}"
+        }
+      },
+      "id": "e1000001-0000-4000-8000-00000000000f",
+      "name": "Log Error",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        224,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every Minute": {
+      "main": [
+        [
+          {
+            "node": "Claim Confirmation Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Now": {
+      "main": [
+        [
+          {
+            "node": "Claim Confirmation Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Confirmation Messages": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Messages": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Prepare Send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Send": {
+      "main": [
+        [
+          {
+            "node": "Input Is Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input Is Valid": {
+      "main": [
+        [
+          {
+            "node": "Send to Wapio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid Input Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to Wapio": {
+      "main": [
+        [
+          {
+            "node": "Sort Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort Result": {
+      "main": [
+        [
+          {
+            "node": "Was Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invalid Input Result": {
+      "main": [
+        [
+          {
+            "node": "Was Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Was Sent": {
+      "main": [
+        [
+          {
+            "node": "Mark Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Sent": {
+      "main": [
+        [
+          {
+            "node": "Pause Between Sends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Failed": {
+      "main": [
+        [
+          {
+            "node": "Pause Between Sends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pause Between Sends": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Failed": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  }
+}

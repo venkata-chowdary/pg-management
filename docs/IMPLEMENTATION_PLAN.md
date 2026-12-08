@@ -137,7 +137,7 @@ Exit: the whole normal rent cycle from the brief runs end to end on the test num
 
 ### Phase 7: Rent history, notifications and escalation (workflow F)
 
-Design first: draw Rent history (list on phone, table on desktop, filters) and the Notifications sheet.
+Design: done. Boards 11a (Rent history, phone), 11b (Rent history, desktop table), 11e (Rent history states), 11c (Notifications sheet), 11d (Notification states).
 
 Build (dashboard): Rent history with tenant, period, due date, amount, status, submission date, confirmation date and source, filters (period, tenant, status, overdue), and tenant-specific history. Notifications list with read state.
 
@@ -202,7 +202,7 @@ Add an entry here when a phase ends: date, what changed, what was left over.
 | 2 | 8 Dec 2026 (awaiting review) | Migration 4 applied 8 Dec 2026 (`supabase/migrations/20261208000004_tenant_functions.sql`), isolation-phase-2 passed (run through the MCP, rolled back), 150-tenant seed loaded (1,022 rent dues). Database time as the signed-in owner with row-level security: first page of 30 about 33 ms, filter counts about 37 ms, search about 36 ms. Page and browser timing not measured. Built: (create_tenant, update_tenant, change_rent, set_reminders_paused, deactivate_tenant, `tenant_list_v`, `tenant_counts`, owner write policies on tenants and rent terms removed, select grants), `supabase/tests/isolation-phase-2.sql`, `supabase/scripts/seed-150-tenants.sql`. Dashboard: `/tenants` list (search, chips with counts, groups, Load more, empty, no-result, loading and limit states), `/tenants/new`, `/tenants/[id]/edit`, `/tenants/[id]` with Change rent and Mark inactive (sheet on phone, dialog from 768 px) and the reminders switch. `tsc` passes and there is no hex colour in `src/components` or `src/app`. Not run: any signed-in screen, the 390/768/1280 px board comparison, the n8n checks. `database.types.ts` entries for the new view and functions were checked against the generated types and match. Detail and form screens sit in a `(flow)` layout without the bottom tab bar, as the boards show. |
 | 3 | | |
 | 4 and 5 (merged) | | |
-| 6 | | |
+| 6 | 8 Dec 2026 (built, awaiting migration, workflow import and review) | Written, not applied: migration 8 (`20261208000008_mark_as_paid.sql`: `public.mark_rent_due_paid`, outbox columns on `message_log`, `private.worker_claim_confirmation_messages`, `worker_mark_message_sent`, `worker_mark_message_failed`), `supabase/tests/mark-as-paid-phase-6.sql`, workflow E exported to `n8n/workflows/confirmation-send-paid-message.json` (any hour, decided by owner). Dashboard: Mark as Paid button, confirm sheet or dialog, toast, Confirmed by line on the payment detail, and the "Marked Paid by you" activity line. `tsc` and eslint pass. Migrations 6, 7 and 8 applied 8 Dec 2026 and `mark-as-paid-phase-6.sql` passed. Deferred until development is done (Wapio free trial ended): import and run workflow E, the double-send, broken-send and reminder checks, the test tenant and connected session setup, and the full rent cycle on the test number. Not run: any signed-in screen and the board comparison at 390 and 1280 px. |
 | 7 | | |
 | 8 | | |
 | 9 | | |

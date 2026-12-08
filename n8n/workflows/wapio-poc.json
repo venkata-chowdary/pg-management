@@ -1,0 +1,131 @@
+{
+  "name": "PG Management - Wapio PoC",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "pg-poc-wapio", "responseMode": "onReceived", "options": {} },
+      "id": "02276989-4b99-4e06-90be-349b10835457",
+      "name": "Incoming Wapio Event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {},
+      "id": "209c93ba-649b-4fed-bc89-d79f94694bb6",
+      "name": "Send Text Once",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 240]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "poc-session", "name": "session_id", "value": "YOUR_WAPIO_SESSION_ID", "type": "string" },
+            { "id": "poc-to", "name": "to", "value": "91XXXXXXXXXX@s.whatsapp.net", "type": "string" },
+            { "id": "poc-text", "name": "text", "value": "PoC test message from the PG rent system. Please ignore.", "type": "string" },
+            { "id": "poc-key", "name": "idempotency_key", "value": "poc-duplicate-test-1", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b55c9d13-9c8f-49f9-846b-82bcd6aa1c9d",
+      "name": "Test Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.wapio.io/api/send-message",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wapioApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Idempotency-Key", "value": "={{ $json.idempotency_key }}" },
+            { "name": "x-session-id", "value": "={{ $json.session_id }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session_id: $json.session_id, to: $json.to, text: $json.text }) }}",
+        "options": { "response": { "response": { "fullResponse": true, "neverError": true, "responseFormat": "json" } }, "timeout": 30000 }
+      },
+      "id": "e42552b4-91cd-4c9d-9a7e-277d23f0d5d9",
+      "name": "Send Text",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 240],
+      "credentials": { "wapioApi": { "id": "xU0Ydi6mvWPDtcjt", "name": "Wapio account" } }
+    },
+    {
+      "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "0 3 1 1 *" }] } },
+      "id": "251ac496-c258-4cf4-8173-fb0518821611",
+      "name": "Burst 10 Sends",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 480]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const stamp = Date.now();\nconst messages = [];\nfor (let number = 1; number <= 10; number++) {\n  messages.push({\n    json: {\n      session_id: 'YOUR_WAPIO_SESSION_ID',\n      to: '91XXXXXXXXXX@s.whatsapp.net',\n      text: 'PoC burst message ' + number + ' of 10. Please ignore.',\n      idempotency_key: 'poc-burst-' + stamp + '-' + number,\n    },\n  });\n}\nreturn messages;"
+      },
+      "id": "3f61aa53-d21c-49e9-aac8-55a075c2e923",
+      "name": "Make 10 Messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 480]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.wapio.io/api/send-message",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wapioApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Idempotency-Key", "value": "={{ $json.idempotency_key }}" },
+            { "name": "x-session-id", "value": "={{ $json.session_id }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session_id: $json.session_id, to: $json.to, text: $json.text }) }}",
+        "options": {
+          "batching": { "batch": { "batchSize": 10, "batchInterval": 0 } },
+          "response": { "response": { "fullResponse": true, "neverError": true, "responseFormat": "json" } },
+          "timeout": 30000
+        }
+      },
+      "id": "1b491aff-0957-4d31-a1fe-2a2984a24666",
+      "name": "Send Burst",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 480],
+      "credentials": { "wapioApi": { "id": "xU0Ydi6mvWPDtcjt", "name": "Wapio account" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const counts = {};\nlet lastRemaining = '';\nfor (const item of $input.all()) {\n  const status = String(item.json.statusCode);\n  counts[status] = (counts[status] || 0) + 1;\n  if (item.json.headers && item.json.headers['x-ratelimit-remaining'] !== undefined) {\n    lastRemaining = item.json.headers['x-ratelimit-remaining'];\n  }\n}\nreturn [{ json: { total: $input.all().length, counts: counts, last_ratelimit_remaining: lastRemaining } }];"
+      },
+      "id": "b1e425d6-7817-4057-812f-3957a1385564",
+      "name": "Summarise Burst",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 480]
+    }
+  ],
+  "connections": {
+    "Send Text Once": { "main": [[{ "node": "Test Message", "type": "main", "index": 0 }]] },
+    "Test Message": { "main": [[{ "node": "Send Text", "type": "main", "index": 0 }]] },
+    "Burst 10 Sends": { "main": [[{ "node": "Make 10 Messages", "type": "main", "index": 0 }]] },
+    "Make 10 Messages": { "main": [[{ "node": "Send Burst", "type": "main", "index": 0 }]] },
+    "Send Burst": { "main": [[{ "node": "Summarise Burst", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { AlertTriangleIcon, CheckIcon, PlusIcon, SearchIcon, UsersIcon, XIcon } from "lucide-react";
+import { AlertTriangleIcon, CalendarIcon, CheckIcon, ClockIcon, EyeIcon, PlusIcon, SearchIcon, UsersIcon, XIcon } from "lucide-react";
 
 import { loadMoreTenantsAction } from "@/app/tenant-actions";
 import { TenantListRow, TenantRowsSkeleton } from "@/components/tenants/tenant-row";
@@ -23,6 +23,16 @@ type TenantCounts = {
   inactive: number;
   active_tenant_limit: number | null;
 };
+
+const groupTones = {
+  overdue: { icon: AlertTriangleIcon, tone: "text-status-overdue" },
+  not_verified: { icon: EyeIcon, tone: "text-status-not-verified" },
+  due: { icon: ClockIcon, tone: "text-status-due" },
+  upcoming: { icon: CalendarIcon, tone: "text-muted-foreground" },
+  paid: { icon: CheckIcon, tone: "text-status-paid" },
+  none: { icon: CalendarIcon, tone: "text-muted-foreground" },
+  inactive: { icon: UsersIcon, tone: "text-muted-foreground" },
+} as const;
 
 export function TenantsView({
   counts,
@@ -108,10 +118,10 @@ export function TenantsView({
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[22px] leading-7 font-bold">Tenants</h2>
+          <h2 className="text-[28px] leading-9 font-bold">Tenants</h2>
           <p className="text-[13px] leading-[18px] text-muted-foreground tabular-nums">
             {counts.all_active} active{counts.inactive > 0 ? ` · ${counts.inactive} inactive` : ""}
           </p>
@@ -120,7 +130,7 @@ export function TenantsView({
       </div>
 
       {limitReached ? (
-        <div className="flex gap-3 rounded-xl bg-warning-soft p-3.5 text-warning">
+        <div className="flex gap-3 rounded-2xl bg-warning-soft p-3.5 text-warning">
           <AlertTriangleIcon className="mt-px size-[22px] shrink-0" strokeWidth={1.75} />
           <div>
             <p className="text-sm leading-5 font-semibold">
@@ -132,7 +142,7 @@ export function TenantsView({
       ) : null}
 
       {hasNoTenants ? (
-        <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card px-6 py-16 text-center">
           <div className="flex size-14 items-center justify-center rounded-full bg-accent text-primary">
             <UsersIcon className="size-[26px]" strokeWidth={1.75} />
           </div>
@@ -144,80 +154,94 @@ export function TenantsView({
         </div>
       ) : (
         <>
-          <div className="relative">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-[22px] -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} />
-            <Input
-              type="search"
-              value={searchText}
-              onChange={(event) => setSearchText(event.target.value)}
-              placeholder="Search name or phone"
-              aria-label="Search name or phone"
-              className="h-11 bg-background px-11 [&::-webkit-search-cancel-button]:hidden"
-            />
-            {searchText ? (
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={() => showFilter(filter, "")}
-                className="absolute top-0 right-0 flex size-11 items-center justify-center text-muted-foreground outline-none focus-visible:text-foreground"
-              >
-                <XIcon className="size-[18px]" />
-              </button>
-            ) : null}
-          </div>
-
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter tenants">
-            {tenantFilters.map((chip) => {
-              const selected = chip.key === filter;
-              return (
+          <div className="flex flex-col gap-3">
+            <div className="relative">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-[22px] -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} />
+              <Input
+                type="search"
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+                placeholder="Search name or phone"
+                aria-label="Search name or phone"
+                className="h-12 rounded-2xl bg-card px-11 [&::-webkit-search-cancel-button]:hidden"
+              />
+              {searchText ? (
                 <button
-                  key={chip.key}
                   type="button"
-                  aria-pressed={selected}
-                  onClick={() => showFilter(chip.key, searchText.trim())}
-                  className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] leading-4 font-semibold tabular-nums outline-none after:absolute after:inset-x-0 after:-inset-y-1 focus-visible:ring-3 focus-visible:ring-accent ${
-                    selected ? "border-primary bg-accent text-accent-foreground" : "border-border bg-card text-foreground"
-                  }`}
+                  aria-label="Clear search"
+                  onClick={() => showFilter(filter, "")}
+                  className="absolute top-0 right-0 flex size-12 items-center justify-center text-muted-foreground outline-none focus-visible:text-foreground"
                 >
-                  {selected ? <CheckIcon className="size-3.5" strokeWidth={2.25} /> : null}
-                  {chip.label} {counts[chip.key === "all" ? "all_active" : chip.key]}
+                  <XIcon className="size-[18px]" />
                 </button>
-              );
-            })}
-          </div>
-
-          {isNavigating ? (
-            <TenantRowsSkeleton />
-          ) : rows.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-              <p className="text-[17px] leading-6 font-semibold">{search ? "No tenant found" : "No tenants here"}</p>
-              <Button variant="outline" onClick={() => showFilter(search ? filter : "all", "")}>
-                {search ? "Clear search" : "Show all"}
-              </Button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {groups.map((group, index) => (
-                <section key={`${group.label}-${index}`} className="flex flex-col gap-2">
-                  <div className="flex min-h-8 items-center justify-between pt-1">
-                    <h3 className="text-[15px] leading-6 font-semibold">{rentStatuses[parseRentStatus(group.label)].label}</h3>
-                    <span className="text-[13px] text-muted-foreground tabular-nums">{groupCounts[group.label] ?? group.tenants.length}</span>
-                  </div>
-                  <div className="divide-y overflow-hidden rounded-2xl border bg-card">
-                    {group.tenants.map((tenant) => (
-                      <TenantListRow key={tenant.tenant_id} tenant={tenant} />
-                    ))}
-                  </div>
-                </section>
-              ))}
-              {loadError ? <p className="text-sm text-destructive">{loadError}</p> : null}
-              {rows.length < totalMatching ? (
-                <Button variant="outline" size="lg" className="mt-1" onClick={loadMore} disabled={isLoadingMore}>
-                  {isLoadingMore ? "Loading" : `Load ${Math.min(tenantPageSize, totalMatching - rows.length)} more`}
-                </Button>
               ) : null}
             </div>
-          )}
+
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter tenants">
+              {tenantFilters.map((chip) => {
+                const selected = chip.key === filter;
+                return (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => showFilter(chip.key, searchText.trim())}
+                    className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] leading-4 font-semibold tabular-nums outline-none after:absolute after:inset-x-0 after:-inset-y-1 focus-visible:ring-3 focus-visible:ring-accent ${
+                      selected ? "border-primary bg-accent text-accent-foreground" : "border-border bg-card text-foreground"
+                    }`}
+                  >
+                    {selected ? <CheckIcon className="size-3.5" strokeWidth={2.25} /> : null}
+                    {chip.label} {counts[chip.key === "all" ? "all_active" : chip.key]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div aria-live="polite">
+            {isNavigating ? (
+              <TenantRowsSkeleton />
+            ) : rows.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card px-6 py-12 text-center">
+                <div className="flex size-12 items-center justify-center rounded-full bg-accent text-primary">
+                  <SearchIcon className="size-[22px]" strokeWidth={1.75} />
+                </div>
+                <p className="text-[17px] leading-6 font-semibold">{search ? "No tenant found" : "No tenants here"}</p>
+                <Button variant="outline" onClick={() => showFilter(search ? filter : "all", "")}>
+                  {search ? "Clear search" : "Show all"}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-4">
+                {groups.map((group, index) => {
+                  const status = parseRentStatus(group.label);
+                  const GroupIcon = groupTones[status].icon;
+                  return (
+                    <section key={`${group.label}-${index}`} className="flex flex-col gap-2">
+                      <div className="flex min-h-8 items-center justify-between px-1">
+                        <h3 className={`flex items-center gap-1.5 text-[15px] leading-6 font-semibold ${groupTones[status].tone}`}>
+                          <GroupIcon className="size-4" strokeWidth={2.25} />
+                          {rentStatuses[status].label}
+                        </h3>
+                        <span className="text-[13px] text-muted-foreground tabular-nums">{groupCounts[group.label] ?? group.tenants.length}</span>
+                      </div>
+                      <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+                        {group.tenants.map((tenant) => (
+                          <TenantListRow key={tenant.tenant_id} tenant={tenant} />
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })}
+                {loadError ? <p className="text-sm text-destructive">{loadError}</p> : null}
+                {rows.length < totalMatching ? (
+                  <Button variant="outline" size="lg" onClick={loadMore} disabled={isLoadingMore}>
+                    {isLoadingMore ? "Loading" : `Load ${Math.min(tenantPageSize, totalMatching - rows.length)} more`}
+                  </Button>
+                ) : null}
+              </div>
+            )}
+          </div>
         </>
       )}
     </div>

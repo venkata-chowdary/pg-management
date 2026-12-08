@@ -5,6 +5,7 @@ import { AlertTriangleIcon, EyeIcon, PencilIcon } from "lucide-react";
 import { FlowTopBar } from "@/components/flow-top-bar";
 import { ChangeRentButton } from "@/components/tenants/change-rent-button";
 import { MarkInactiveButton } from "@/components/tenants/mark-inactive-button";
+import { MarkAsPaidButton } from "@/components/payments/mark-as-paid-button";
 import { ReminderSwitch } from "@/components/tenants/reminder-switch";
 import { RentStatusBadge } from "@/components/tenants/tenant-row";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +20,7 @@ const activityLabels: Record<string, string> = {
   reminders_paused: "Reminders paused",
   reminders_resumed: "Reminders resumed",
   tenant_deactivated: "Marked inactive",
+  rent_marked_paid: "Marked Paid by you",
 };
 
 export default async function TenantDetailPage({ params }: PageProps<"/tenants/[id]">) {
@@ -145,6 +147,9 @@ export default async function TenantDetailPage({ params }: PageProps<"/tenants/[
           ) : (
             <p className="text-[13px] leading-[18px] text-muted-foreground">No rent due yet</p>
           )}
+          {tenant.active && tenant.rent_due_id && (tenant.rent_due_status === "unpaid" || tenant.rent_due_status === "not_verified") ? (
+            <MarkAsPaidButton rentDueId={tenant.rent_due_id} tenantId={id} tenantName={tenant.full_name ?? ""} amountText={formatRupees(tenant.rent_due_amount_minor ?? 0)} />
+          ) : null}
           {tenant.display_label === "not_verified" ? (
             <div className="flex gap-3 rounded-xl bg-status-not-verified-soft p-3 text-status-not-verified">
               <EyeIcon className="mt-px size-[22px] shrink-0" strokeWidth={1.75} />

@@ -804,6 +804,15 @@ export type Database = {
         Args: { target_tenant_id: string; new_amount_minor: number; new_effective_from: string }
         Returns: string
       }
+      mark_rent_due_paid: {
+        Args: { target_rent_due_id: string }
+        Returns: {
+          result_status: string
+          result_already_paid: boolean
+          result_confirmed_at: string
+          result_confirmed_by: string
+        }[]
+      }
       set_reminders_paused: {
         Args: { target_tenant_id: string; paused: boolean }
         Returns: undefined
