@@ -884,6 +884,27 @@ export type Database = {
         Args: Record<string, never>
         Returns: number
       }
+      update_reminder_settings: {
+        Args: { new_offsets: number[]; new_window_start: string; new_window_end: string; new_grace_days: number }
+        Returns: { reminder_offsets: number[]; send_window_start: string; send_window_end: string; grace_days: number }[]
+      }
+      settings_overview: {
+        Args: Record<string, never>
+        Returns: {
+          workspace_id: string
+          workspace_name: string
+          owner_email: string
+          connection_status: string
+          last_health_check_at: string | null
+          reminder_offsets: number[]
+          send_window_start: string
+          send_window_end: string
+          grace_days: number
+          plan_name: string | null
+          active_tenant_limit: number | null
+          active_tenant_count: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

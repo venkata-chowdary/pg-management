@@ -4,6 +4,7 @@ import { BuildingIcon } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { AppSidebar } from "@/components/app-sidebar";
 import { BottomTabBar } from "@/components/bottom-tab-bar";
+import { ConnectionBanner } from "@/components/connection-banner";
 import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { signOutAction } from "@/app/(auth)/actions";
@@ -55,6 +56,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           userEmail={context.user.email ?? ""}
           unreadCount={unreadResult.count ?? 0}
         />
+        <ConnectionBanner workspaceId={context.workspace.id} />
         <main className="flex-1 p-4 pb-24 md:p-6 md:pb-24 min-[1120px]:pb-6">{children}</main>
         <BottomTabBar notVerifiedCount={notVerifiedCount} />
       </SidebarInset>
