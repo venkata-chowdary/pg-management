@@ -39,7 +39,7 @@ body{margin:0}
 <div style="display:flex;flex-direction:column;gap:12px">
 <span class="num">PG RENT COLLECTION · PATTERNS</span>
 <h1 style="margin:0;font:700 36px/44px 'Plus Jakarta Sans',system-ui,sans-serif">How the screens are put together</h1>
-<p class="p" style="max-width:760px">The owner opens the dashboard to answer four things: who owes rent, who sent proof, what needs review, and what is confirmed. Every screen is arranged to answer them in that order.</p>
+<p class="p" style="max-width:760px">The owner opens the dashboard to answer four things: who owes rent, who sent proof, what could not be verified, and what is paid. Every screen is arranged to answer them in that order.</p>
 </div>
 
 <div class="col">
@@ -51,7 +51,7 @@ body{margin:0}
 <div class="tab"><svg class="i"><use href="#i-history"/></svg>History</div>
 <div class="tab"><svg class="i"><use href="#i-sliders"/></svg>Settings</div>
 </div>
-<p class="m">The red count on Payments is the number of Submitted and Under review rent dues. Active tab uses primary; inactive uses muted text. Tab height 56 px plus the phone safe area.</p>
+<p class="m">The red count on Payments is the number of Not verified rent dues. Active tab uses primary; inactive uses muted text. Tab height 56 px plus the phone safe area.</p>
 </div>
 
 <div class="col">
@@ -66,8 +66,8 @@ body{margin:0}
 <div class="col">
 <div class="head"><span class="num">03 · SCALE</span><h2 class="h2">Built for 130 to 180 tenants</h2></div>
 <div class="g3">
-<div class="card c"><p class="t">Search and filter stay pinned</p><p class="m">Search by name or phone sits under the header. Filters: Active or Inactive, status, due date, overdue, reminders paused. Chips show counts.</p></div>
-<div class="card c"><p class="t">Sort by what needs action</p><p class="m">Default order: Under review, Submitted, Overdue, Pending by nearest due date, then Paid. Tenants have individual due dates, so the list never groups by calendar week.</p></div>
+<div class="card c"><p class="t">Search and filter stay pinned</p><p class="m">Search by name or phone sits under the header. Filters: Active or Inactive, status, reminders paused. Chips show counts.</p></div>
+<div class="card c"><p class="t">Sort by what needs action</p><p class="m">Default order: Not verified, Overdue, Due, Upcoming by nearest due date, then Paid. Tenants have individual due dates, so the list never groups by calendar week.</p></div>
 <div class="card c"><p class="t">Load in pages of 30</p><p class="m">Rows load 30 at a time with a Load more button and a skeleton of 30 rows. Counts always reflect all tenants, not the loaded rows.</p></div>
 </div>
 </div>
@@ -75,10 +75,10 @@ body{margin:0}
 <div class="col">
 <div class="head"><span class="num">04 · RULES FROM THE BRIEF</span><h2 class="h2">What the interface must never blur</h2></div>
 <div class="g2">
-<div class="card c"><p class="t">A screenshot is not a payment</p><p class="m">Submitted is blue and says "Not confirmed". Only Paid is green. Tenant-facing wording and owner-facing wording use the same four statuses.</p></div>
-<div class="card c"><p class="t">Mark as Paid is deliberate</p><p class="m">One confirm step that names the tenant, amount and due date, and tells the owner to check their bank or UPI records first. It is recorded with who and when.</p></div>
+<div class="card c"><p class="t">Paid is never guessed</p><p class="m">A screenshot marks Paid only when the amount matches and a new reference is read. Otherwise it is Not verified, in amber. Only Paid is green.</p></div>
+<div class="card c"><p class="t">Mark as Paid is deliberate</p><p class="m">One confirm step that names the tenant, amount and due date. Used when a screenshot could not be verified. It is recorded with who and when.</p></div>
 <div class="card c"><p class="t">Due date and rental period are separate</p><p class="m">Shown as two lines wherever an rent due appears: "Due 10 Jan" and "Period 10 Jan to 9 Feb". Never merged into one date range.</p></div>
-<div class="card c"><p class="t">Extracted is not confirmed</p><p class="m">Amounts and references read from a screenshot sit in a grey box labelled "Read from screenshot, not verified", apart from the amount due.</p></div>
+<div class="card c"><p class="t">Screenshots are never shown</p><p class="m">Images are read, then deleted. The owner sees one line of reason on a Not verified rent, such as "Read ₹7,000, rent is ₹8,500".</p></div>
 <div class="card c"><p class="t">Reporting basis is stated</p><p class="m">Totals say "Rent due 1 Jan to 31 Jan, counted by due date". The period can be changed; the basis text changes with it.</p></div>
 <div class="card c"><p class="t">Plan limit is plain</p><p class="m">"148 of 200 active tenants" with a bar. At the limit, Add tenant is disabled with the reason beside it. No silent upgrade.</p></div>
 </div>
@@ -87,8 +87,8 @@ body{margin:0}
 <div class="col">
 <div class="head"><span class="num">05 · SCREENS AND STATES</span><h2 class="h2">What has to be designed</h2></div>
 <div class="g2">
-<div class="card c"><p class="t">Screens</p><p class="m">Sign in · Forgot and reset password · Overview · Tenants list · Add or edit tenant · Tenant detail (rent change with effective date, pause reminders, mark inactive) · Payments review queue · Submission detail · Rent history · Settings (WhatsApp connection, reminder schedule, grace period, plan, account).</p></div>
-<div class="card c"><p class="t">States for each</p><p class="m">Populated · empty (no tenants, no submissions, no rent dues in period, search with no results) · loading · error with recovery · disabled · success · WhatsApp disconnected · delivery failed · image processing failed · unreadable screenshot · duplicate reference · tenant deactivated · tenant limit reached.</p></div>
+<div class="card c"><p class="t">Screens</p><p class="m">Sign in · Forgot and reset password · Overview · Tenants list · Add or edit tenant · Tenant detail (rent change with effective date, pause reminders, mark inactive) · Payments (Not verified queue) · Rent history · Settings (WhatsApp connection, reminder schedule, grace period, plan, account).</p></div>
+<div class="card c"><p class="t">States for each</p><p class="m">Populated · empty (no tenants, no submissions, no rent dues in period, search with no results) · loading · error with recovery · disabled · success · WhatsApp disconnected · delivery failed · screenshot could not be verified · tenant deactivated · tenant limit reached.</p></div>
 </div>
 <div class="g3">
 <div class="card c"><p class="t">Open decisions shown as settings</p><p class="m">Grace period, reminder times, resend limit, month-end due dates and period end are drawn as editable settings with neutral placeholder values.</p></div>

@@ -37,12 +37,11 @@ export default function DesignCheckPage() {
   }
 
   const statusBadges = [
-    ["pending", "Pending"],
-    ["submitted", "Submitted"],
-    ["review", "Under review"],
-    ["paid", "Paid"],
-    ["overdue", "Overdue 6d"],
     ["upcoming", "Upcoming"],
+    ["due", "Due"],
+    ["overdue", "Overdue"],
+    ["not_verified", "Not verified"],
+    ["paid", "Paid"],
     ["paused", "Paused"],
     ["inactive", "Inactive"],
   ] as const;
@@ -105,7 +104,7 @@ export default function DesignCheckPage() {
               ))}
             </div>
             <p className={supportText}>
-              Always an icon plus a word, except Inactive. Overdue is shown beside Pending or Under review, never instead of them.
+              Always an icon plus a word, except Inactive. Days late show as small text under the name, never as a second badge.
             </p>
           </Card>
         </section>
@@ -194,7 +193,7 @@ export default function DesignCheckPage() {
               <p className={supportText}>108 Paid</p>
             </Card>
             <Card className="gap-0 p-4">
-              <p className="text-[13px] leading-[18px] text-status-pending">Pending</p>
+              <p className="text-[13px] leading-[18px] text-status-due">Due</p>
               <p className="text-[26px] leading-8 font-bold">{formatRupees(34450000)}</p>
               <p className={supportText}>40 not yet Paid</p>
             </Card>
@@ -211,7 +210,7 @@ export default function DesignCheckPage() {
             </div>
             <Progress value={72} className="gap-0 [&_[data-slot=progress-indicator]]:bg-status-paid" />
             <p className={supportText}>
-              Counted by due date. Pending is every rent due in this period that has reached its due date and is not yet Paid, including Submitted and Under review. Upcoming rent dues are not counted.
+              Counted by due date. Due counts every rent due that has reached its due date and is not yet Paid. Upcoming rent dues are not counted.
             </p>
           </Card>
         </section>
@@ -229,12 +228,9 @@ export default function DesignCheckPage() {
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] leading-[22px] font-semibold">Rohan Mehta</p>
                 <p className={supportText}>{formatPhone("9876543210")}</p>
-                <p className={supportText}>{formatRupees(850000)} · due 5th</p>
+                <p className={supportText}>{formatRupees(850000)} · due 5th · 6 days late</p>
               </div>
-              <div className="flex flex-col items-end gap-1">
-                <Badge variant="pending">Pending</Badge>
-                <Badge variant="overdue">Overdue 6d</Badge>
-              </div>
+              <Badge variant="overdue">Overdue</Badge>
             </div>
             <div className="flex min-h-[72px] items-center gap-3 border-b px-4 py-3">
               <Avatar className="size-10">
@@ -245,7 +241,7 @@ export default function DesignCheckPage() {
                 <p className={supportText}>{formatPhone("+919123456780")}</p>
                 <p className={supportText}>{formatRupees(900000)} · due 10th</p>
               </div>
-              <Badge variant="submitted">Submitted</Badge>
+              <Badge variant="not_verified">Not verified</Badge>
             </div>
             <div className="flex min-h-[72px] items-center gap-3 border-b px-4 py-3">
               <Avatar className="size-10">
@@ -257,7 +253,7 @@ export default function DesignCheckPage() {
                 <p className={supportText}>{formatRupees(800000)} · due 12th</p>
               </div>
               <div className="flex flex-col items-end gap-1">
-                <Badge variant="pending">Pending</Badge>
+                <Badge variant="due">Due</Badge>
                 <Badge variant="paused">Paused</Badge>
               </div>
             </div>
@@ -282,7 +278,7 @@ export default function DesignCheckPage() {
           </div>
           <Card className="gap-3.5 p-5">
             <div className="flex flex-col items-start gap-1.5">
-              <Badge variant="submitted">Submitted</Badge>
+              <Badge variant="not_verified">Not verified</Badge>
               <p className="text-[15px] leading-[22px] font-semibold">Ananya Singh</p>
               <p className={supportText}>Sent today, {formatTime("2026-12-07T06:12:00Z")}</p>
               <p className={supportText}>For rent due {formatShortDate("2027-01-10")}</p>

@@ -1,7 +1,7 @@
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
-import { AlertTriangleIcon, CalendarIcon, CheckIcon, ClockIcon, EyeIcon, PauseIcon, UploadIcon } from "lucide-react"
+import { AlertTriangleIcon, CalendarIcon, CheckIcon, ClockIcon, EyeIcon, PauseIcon } from "lucide-react"
 import { cn } from "cn"
 
 const badgeVariants = cva(
@@ -19,12 +19,11 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
-        pending: "bg-status-pending-soft text-status-pending",
-        submitted: "bg-status-submitted-soft text-status-submitted",
-        review: "bg-status-review-soft text-status-review",
+        due: "bg-status-due-soft text-status-due",
+        not_verified: "bg-status-not-verified-soft text-status-not-verified",
         paid: "bg-status-paid-soft text-status-paid",
         overdue: "bg-status-overdue-soft text-status-overdue",
-        paused: "border-[1.5px] border-input bg-card text-status-pending",
+        paused: "border-[1.5px] border-input bg-card text-status-due",
         upcoming: "border-input/50 bg-card text-muted-foreground",
         inactive: "bg-muted text-muted-foreground",
       },
@@ -36,9 +35,8 @@ const badgeVariants = cva(
 )
 
 const statusIcons = {
-  pending: ClockIcon,
-  submitted: UploadIcon,
-  review: EyeIcon,
+  due: ClockIcon,
+  not_verified: EyeIcon,
   paid: CheckIcon,
   overdue: AlertTriangleIcon,
   paused: PauseIcon,

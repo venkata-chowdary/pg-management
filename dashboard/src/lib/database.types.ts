@@ -746,10 +746,86 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      tenant_list_v: {
+        Row: {
+          active: boolean | null
+          current_rent_minor: number | null
+          display_label: string | null
+          due_date: string | null
+          due_day: number | null
+          full_name: string | null
+          move_in_date: string | null
+          move_out_date: string | null
+          overdue_days: number | null
+          period_end: string | null
+          period_start: string | null
+          phone: string | null
+          rent_due_amount_minor: number | null
+          rent_due_id: string | null
+          rent_due_status: string | null
+          reminders_paused: boolean | null
+          sort_rank: number | null
+          tenant_id: string | null
+          workspace_id: string | null
+        }
+        Relationships: []
+      }
+      rent_dues_v: {
+        Row: {
+          amount_minor: number | null
+          display_label: string | null
+          due_date: string | null
+          id: string | null
+          overdue_days: number | null
+          status: string | null
+          tenant_id: string | null
+          workspace_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      create_tenant: {
+        Args: {
+          target_workspace_id: string
+          tenant_full_name: string
+          tenant_phone: string
+          tenant_monthly_rent_minor: number
+          tenant_move_in_date: string
+          tenant_note?: string | null
+        }
+        Returns: string
+      }
+      update_tenant: {
+        Args: { target_tenant_id: string; tenant_full_name: string; tenant_phone: string; tenant_note?: string | null }
+        Returns: undefined
+      }
+      change_rent: {
+        Args: { target_tenant_id: string; new_amount_minor: number; new_effective_from: string }
+        Returns: string
+      }
+      set_reminders_paused: {
+        Args: { target_tenant_id: string; paused: boolean }
+        Returns: undefined
+      }
+      deactivate_tenant: {
+        Args: { target_tenant_id: string; tenant_move_out_date: string }
+        Returns: undefined
+      }
+      tenant_counts: {
+        Args: { target_workspace_id: string }
+        Returns: {
+          all_active: number
+          overdue: number
+          due: number
+          upcoming: number
+          not_verified: number
+          paid: number
+          paused: number
+          inactive: number
+          active_tenant_limit: number | null
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

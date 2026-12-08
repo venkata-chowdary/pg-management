@@ -32,7 +32,9 @@ shadcn/ui is the component foundation. Components come from the shadcn CLI and a
 5. `5a` to `5e`: Sign in, sign in error, forgot password, reset link sent, set new password (Phase 1)
 6. `6a`, `6b`: Tenants list and its states: empty, no results, loading, plan limit (Phase 2)
 7. `7-add-tenant`, `8a`, `8b`: Add tenant, Tenant detail, Change rent and Mark inactive (Phase 2)
+8. `9a`, `9b`: Payments queue and its states (Phases 4 and 5)
+9. `10a` to `10c`: Submission detail, needs-a-check variant, image viewer, Mark as Paid confirm and result (Phases 5 and 6)
 
 ## Statuses (from the brief)
 
-Pending, Submitted, Under review, Paid. Overdue is a flag on an unpaid rent due, not a status.
+Upcoming, Due, Overdue, Not verified, Paid (see `docs/status-spec.md`).

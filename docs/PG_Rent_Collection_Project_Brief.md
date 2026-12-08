@@ -4,6 +4,11 @@
 PG/hostel rent collection SaaS. This document is intended to be attached
 to Claude Design and shared with developers/automation builders.
 
+**Status vocabulary (supersedes this brief):** `docs/status-spec.md` is the
+single source for rent statuses, auto-pay and tenant messages. Older
+wording below (Pending, Submitted, Under review, owner-only Paid) is
+replaced by it.
+
 **Visual design instruction:** Create the UI in Claude Design using the
 visual references attached to that project. Those references are the
 source of truth for brand style, colors, typography, spacing,
@@ -196,38 +201,29 @@ not tell the tenant payment is confirmed before this step.
 
 ### Unclear screenshot
 
-Acknowledge receipt, ask for a clearer screenshot, allow a bounded
-number of retries, then set the submission to Under review and notify
-the owner. The retry count is an open decision.
+Mark the rent Not verified, ask the tenant for a clearer screenshot,
+allow 2 resends, then notify the owner in the dashboard.
 
 ### Tenant messages
 
-Keep these messages distinct: - Screenshot received --- image arrived;
-payment is not yet confirmed. - Resend requested --- image is unclear. -
-Under review --- owner verification is required. - Payment confirmed ---
-send only after trusted-source or owner confirmation.
+Each is sent once: - Receipt (immediately) --- "We have received your
+payment screenshot and it is being checked." - Payment confirmed --- the
+screenshot passed or the owner marked it Paid. - Could not verify ---
+"We could not verify your payment. Please send a clearer screenshot." 
 
 ### Statuses
 
-  -----------------------------------------------------------------------
-  Status                              Meaning
-  ----------------------------------- -----------------------------------
-  Pending                             No payment submission received for
-                                      this rent due
+  Status         Meaning
+  -------------- ------------------------------------------------------
+  Upcoming       Unpaid, due date not arrived
+  Due            Unpaid, due date reached or inside the grace days
+  Overdue        Unpaid, past the grace days
+  Not verified   A screenshot was sent but could not be confirmed
+  Paid           Confirmed from the screenshot, or marked by the owner
 
-  Submitted                           Screenshot/payment submission
-                                      received and awaiting processing or
-                                      review
-
-  Under review                        Submission needs owner attention or
-                                      cannot be reliably matched
-
-  Paid                                Confirmed through a trusted source
-                                      or manually by the owner
-  -----------------------------------------------------------------------
-
-Submitted and Under review are not Paid. Reminders continue according to
-policy until Paid or paused.
+Auto-pay rule, images deleted after reading and never shown:
+see docs/status-spec.md, which replaces the older Pending, Submitted
+and Under review statuses described elsewhere in this brief.
 
 ### Confirmation audit trail
 

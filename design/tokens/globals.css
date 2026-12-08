@@ -31,11 +31,11 @@
   --sidebar-ring: #3340C9;
 
   /* rent statuses: not part of shadcn. Used by the Badge variants. */
-  --status-pending: #4A5366;       --status-pending-soft: #ECEEF2;
-  --status-submitted: #1F5FBF;     --status-submitted-soft: #E6EEFB;
-  --status-review: #8A5200;        --status-review-soft: #FCEFD3;
+  --status-due: #4A5366;           --status-due-soft: #ECEEF2;
+  --status-not-verified: #8A5200;  --status-not-verified-soft: #FCEFD3;
   --status-paid: #0B6B42;          --status-paid-soft: #E1F4EA;
   --status-overdue: #B3261E;       --status-overdue-soft: #FCE6E3;
+  --warning: #8A5200;              --warning-soft: #FCEFD3;
 }
 
 body { font-family: var(--font-jakarta), system-ui, sans-serif; font-variant-numeric: tabular-nums; }

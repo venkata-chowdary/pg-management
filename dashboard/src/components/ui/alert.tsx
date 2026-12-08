@@ -11,7 +11,7 @@ const alertVariants = cva(
         destructive:
           "border-transparent bg-status-overdue-soft text-status-overdue *:data-[slot=alert-description]:text-current *:[svg]:text-current",
         warning:
-          "border-transparent bg-status-review-soft text-status-review *:data-[slot=alert-description]:text-current *:[svg]:text-current",
+          "border-transparent bg-warning-soft text-warning *:data-[slot=alert-description]:text-current *:[svg]:text-current",
       },
     },
     defaultVariants: {

@@ -49,7 +49,7 @@ body{margin:0}
 <div style="display:flex;flex-direction:column;gap:12px">
 <span class="num">PG RENT COLLECTION · OWNER DASHBOARD · v0.2</span>
 <h1 style="margin:0;font:700 44px/52px 'Plus Jakarta Sans',system-ui,sans-serif">Design system on shadcn/ui</h1>
-<p class="p" style="max-width:760px">Every part in this system is a shadcn/ui component, restyled through the theme variables below. Nothing is drawn that shadcn cannot build. Statuses follow the project brief: Pending, Submitted, Under review, Paid. Base frame 390 px, mobile first.</p>
+<p class="p" style="max-width:760px">Every part in this system is a shadcn/ui component, restyled through the theme variables below. Nothing is drawn that shadcn cannot build. Statuses follow docs/status-spec.md: Upcoming, Due, Overdue, Not verified, Paid. Base frame 390 px, mobile first.</p>
 </div>
 
 <div style="display:flex;flex-direction:column;gap:20px">
@@ -79,17 +79,16 @@ body{margin:0}
 </div>
 
 <div style="display:flex;flex-direction:column;gap:20px">
-<div style="display:flex;flex-direction:column;gap:6px"><span class="num">03 · RENT STATUS</span><h2 class="h2">Four statuses from the brief, one overdue flag</h2><p class="p" style="max-width:760px">Pending, Submitted, Under review and Paid are the only rent due statuses. Overdue is not a fifth status: it is a red flag added to a Pending or Under review rent due once the grace period has passed. Submitted is blue and never green, so it cannot be mistaken for money received. Before the due date a rent due shows a neutral Upcoming label, not Pending, because nothing is owed yet. Upcoming is a label only and is not counted as Pending or Overdue.</p></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="num">03 · RENT STATUS</span><h2 class="h2">Five statuses, one badge per row</h2><p class="p" style="max-width:760px">A row shows one badge: Upcoming, Due, Overdue, Not verified or Paid. Days late are small text under the name, never a second badge. Only Paid is green. Not verified is amber and means the system could not confirm a payment screenshot. Paused and Inactive describe the tenant, not the rent.</p></div>
 <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px">
-<div class="card col" style="gap:10px;padding:16px"><span class="pill" style="background:#ECEEF2;color:#4A5366;align-self:flex-start"><svg class="i"><use href="#i-clock"/></svg>Pending</span><p class="m">No payment submission received.</p><p class="m" style="color:#121826">#4A5366 on #ECEEF2</p></div>
-<div class="card col" style="gap:10px;padding:16px"><span class="pill" style="background:#E6EEFB;color:#1F5FBF;align-self:flex-start"><svg class="i"><use href="#i-upload"/></svg>Submitted</span><p class="m">Screenshot received. Not confirmed.</p><p class="m" style="color:#121826">#1F5FBF on #E6EEFB</p></div>
-<div class="card col" style="gap:10px;padding:16px"><span class="pill" style="background:#FCEFD3;color:#8A5200;align-self:flex-start"><svg class="i"><use href="#i-eye"/></svg>Under review</span><p class="m">Owner must check it. Cannot be matched or is unclear.</p><p class="m" style="color:#121826">#8A5200 on #FCEFD3</p></div>
-<div class="card col" style="gap:10px;padding:16px"><span class="pill" style="background:#E1F4EA;color:#0B6B42;align-self:flex-start"><svg class="i"><use href="#i-check"/></svg>Paid</span><p class="m">Confirmed by a trusted source or by the owner.</p><p class="m" style="color:#121826">#0B6B42 on #E1F4EA</p></div>
-<div class="card col" style="gap:10px;padding:16px"><span class="pill" style="background:#FCE6E3;color:#B3261E;align-self:flex-start"><svg class="i"><use href="#i-alert"/></svg>Overdue 6d</span><p class="m">Flag only. Past the grace period and not Paid.</p><p class="m" style="color:#121826">#B3261E on #FCE6E3</p></div>
+<div class="card col" style="gap:10px;padding:16px"><span class="pill" style="background:#fff;border:1px solid #CBD0D9;color:#566074;align-self:flex-start"><svg class="i"><use href="#i-cal"/></svg>Upcoming</span><p class="m">Unpaid, due date not arrived. Nothing is owed yet.</p><p class="m" style="color:#121826">#566074 on #FFFFFF</p></div>
+<div class="card col" style="gap:10px;padding:16px"><span class="pill" style="background:#ECEEF2;color:#4A5366;align-self:flex-start"><svg class="i"><use href="#i-clock"/></svg>Due</span><p class="m">Unpaid, due date reached or inside the grace days.</p><p class="m" style="color:#121826">#4A5366 on #ECEEF2</p></div>
+<div class="card col" style="gap:10px;padding:16px"><span class="pill" style="background:#FCE6E3;color:#B3261E;align-self:flex-start"><svg class="i"><use href="#i-alert"/></svg>Overdue</span><p class="m">Unpaid, past the grace days. Days late shown as small text.</p><p class="m" style="color:#121826">#B3261E on #FCE6E3</p></div>
+<div class="card col" style="gap:10px;padding:16px"><span class="pill" style="background:#FCEFD3;color:#8A5200;align-self:flex-start"><svg class="i"><use href="#i-eye"/></svg>Not verified</span><p class="m">A screenshot was sent but could not be confirmed. A one-line reason is shown.</p><p class="m" style="color:#121826">#8A5200 on #FCEFD3</p></div>
+<div class="card col" style="gap:10px;padding:16px"><span class="pill" style="background:#E1F4EA;color:#0B6B42;align-self:flex-start"><svg class="i"><use href="#i-check"/></svg>Paid</span><p class="m">Confirmed from the screenshot, or marked by the owner.</p><p class="m" style="color:#121826">#0B6B42 on #E1F4EA</p></div>
 </div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
-<div class="card" style="display:flex;align-items:center;gap:14px;padding:16px"><span class="pill" style="background:#fff;border:1px solid #CBD0D9;color:#566074"><svg class="i"><use href="#i-cal"/></svg>Upcoming</span><p class="m">Label only. Before the due date, not a status. Left out of Pending and Overdue counts.</p></div>
-<div class="card" style="display:flex;align-items:center;gap:14px;padding:16px"><span class="pill" style="border:1.5px solid #8A93A5;color:#4A5366;background:#fff"><svg class="i"><use href="#i-pause"/></svg>Reminders paused</span><p class="m">Outlined, so it reads as a setting and not a payment status. Always visible on rows.</p></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<div class="card" style="display:flex;align-items:center;gap:14px;padding:16px"><span class="pill" style="border:1.5px solid #8A93A5;color:#4A5366;background:#fff"><svg class="i"><use href="#i-pause"/></svg>Paused</span><p class="m">Outlined, so it reads as a setting and not a payment status. Always visible on rows.</p></div>
 <div class="card" style="display:flex;align-items:center;gap:14px;padding:16px"><span class="pill" style="background:#ECEEF2;color:#566074">Inactive</span><p class="m">Moved-out tenant. Greyed row, history kept, not counted toward the plan limit.</p></div>
 </div>
 </div>
@@ -122,9 +121,8 @@ body{margin:0}
 <div style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#i-sliders"/></svg><span class="m">Settings</span></div>
 <div style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#i-search"/></svg><span class="m">Search</span></div>
 <div style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#i-bell"/></svg><span class="m">Alerts</span></div>
-<div style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#i-clock"/></svg><span class="m">Pending</span></div>
-<div style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#i-upload"/></svg><span class="m">Submitted</span></div>
-<div style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#i-eye"/></svg><span class="m">Review</span></div>
+<div style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#i-clock"/></svg><span class="m">Due</span></div>
+<div style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#i-eye"/></svg><span class="m">Not verified</span></div>
 <div style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#i-check"/></svg><span class="m">Paid</span></div>
 <div style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#i-alert"/></svg><span class="m">Overdue</span></div>
 <div style="display:flex;align-items:center;gap:8px"><svg class="i"><use href="#i-pause"/></svg><span class="m">Paused</span></div>

@@ -25,7 +25,7 @@ Written 7 Dec 2026. Source of truth for product rules stays `docs/PG_Rent_Collec
 | Rent paid in advance | The payment on a due date covers the next month of stay. Nothing is owed before the due date |
 | Reminder schedule | 1 day before, on the due date, 2 days after, 4 days after. Stored as `workspaces.reminder_offsets` = `{-1,0,2,4}`. No reminders after day +4 |
 | Rent due record timing | Created 2 days before the due date (`generate_rent_dues(2, 2)`) |
-| "Upcoming" label | Before the due date the dashboard shows the rent due as Upcoming (neutral colour), not Pending. It is a display label, not a stored status, and is left out of the Pending and Overdue counts. On the due date it shows as Pending |
+| "Upcoming" label | Before the due date the dashboard shows the rent due as Upcoming (neutral colour), not Due. It is a display label, not a stored status, and is left out of the Due and Overdue counts. On the due date it shows as Pending |
 | n8n hosting | Always-on server in production. A laptop is for building and testing only |
 | Sending window | 9:00 to 20:00, account timezone |
 | Timezone | Asia/Kolkata |
@@ -33,9 +33,9 @@ Written 7 Dec 2026. Source of truth for product rules stays `docs/PG_Rent_Collec
 | Owner summary | A WhatsApp summary message to the owner, in addition to dashboard notifications. Content and time to be decided later; working assumption is a daily digest |
 | Month-end due dates | Clamp to the last day of the month (31 becomes 28, 29 or 30) |
 | Rental period end | Exclusive: a period runs from its start up to the next period's start |
-| Unclear screenshot retries | 2 resend requests, then Under review and notify owner |
+| Unclear screenshot retries | 2 resend requests, then the rent stays Not verified and the owner is notified in the dashboard |
 | Partial payments, late fees | Out of scope |
-| Paid | Only by owner manual confirmation or a trusted source. Never from OCR or a screenshot |
+| Paid | By the owner, or by the AI OCR workflow when the amount equals the rent due, a reference was read, and it was not used before in the workspace. Otherwise Not verified. Images are deleted after reading and never shown |
 
 ## Open items
 
@@ -55,7 +55,7 @@ Written 7 Dec 2026. Source of truth for product rules stays `docs/PG_Rent_Collec
 1. PG Management - Rent Dues - Create Upcoming (Daily 6 AM): rent due generation.
 2. PG Management - Rent Reminders - Send (Hourly, 9:00 to 19:00 IST): claim, write, send through Wapio, record the result (slot-idempotent).
 3. C: incoming WhatsApp intake (dedupe, tenant match, store media, create submission, acknowledge).
-4. D: extraction and review (OCR, match, duplicate reference, resend or escalate).
+4. D: AI OCR (read, auto-pay or Not verified, resend or notify owner).
 5. E: confirmation notification to tenant, after owner or trusted-source confirmation.
 6. F: grace-period escalation and owner summary.
 

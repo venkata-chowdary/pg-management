@@ -46,12 +46,12 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --color-status-pending: var(--status-pending);
-  --color-status-pending-soft: var(--status-pending-soft);
-  --color-status-submitted: var(--status-submitted);
-  --color-status-submitted-soft: var(--status-submitted-soft);
-  --color-status-review: var(--status-review);
-  --color-status-review-soft: var(--status-review-soft);
+  --color-status-due: var(--status-due);
+  --color-status-due-soft: var(--status-due-soft);
+  --color-status-not-verified: var(--status-not-verified);
+  --color-status-not-verified-soft: var(--status-not-verified-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-status-paid: var(--status-paid);
   --color-status-paid-soft: var(--status-paid-soft);
   --color-status-overdue: var(--status-overdue);
@@ -91,11 +91,11 @@
   --sidebar-ring: #3340C9;
 
   /* rent statuses: not part of shadcn. Used by the Badge variants. */
-  --status-pending: #4A5366;       --status-pending-soft: #ECEEF2;
-  --status-submitted: #1F5FBF;     --status-submitted-soft: #E6EEFB;
-  --status-review: #8A5200;        --status-review-soft: #FCEFD3;
+  --status-due: #4A5366;           --status-due-soft: #ECEEF2;
+  --status-not-verified: #8A5200;  --status-not-verified-soft: #FCEFD3;
   --status-paid: #0B6B42;          --status-paid-soft: #E1F4EA;
   --status-overdue: #B3261E;       --status-overdue-soft: #FCE6E3;
+  --warning: #8A5200;              --warning-soft: #FCEFD3;
 }
 
 body { font-family: var(--font-jakarta), system-ui, sans-serif; font-variant-numeric: tabular-nums; }

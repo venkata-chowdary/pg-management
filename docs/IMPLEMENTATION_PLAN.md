@@ -46,7 +46,7 @@ Goal: an empty app that builds, uses the design tokens and can talk to Supabase.
 
 - Create `dashboard/` with Next.js, TypeScript and Tailwind. Run `shadcn init`, then replace the theme variables with `design/tokens/globals.css`. Load Plus Jakarta Sans as `--font-jakarta`.
 - Install the shadcn components the design uses: button, badge, card, input, label, select, tabs, toggle-group, switch, alert, alert-dialog, sheet, table, sidebar, skeleton, sonner, avatar, progress, separator, dropdown-menu, popover, calendar, form.
-- Add variants: Badge `pending`, `submitted`, `review`, `paid`, `overdue`, `paused`, `upcoming`; Button size `lg` (48 px). Statuses read colours from `--status-*` variables.
+- Add variants: Badge `upcoming`, `due`, `overdue`, `not_verified`, `paid`, `paused`, `inactive`; Button size `lg` (48 px). Statuses read colours from `--status-*` variables.
 - Add the Supabase browser and server clients, a typed database file generated from the schema, and `.env.example` with names only.
 - Add a small `lib/format.ts`: rupees with lakh grouping from minor units, dates (5 Jan), phone (+91 98765 43210), due-date and period lines.
 - Add a status page at `/design-check` (development only) that renders every Badge variant, Button, field and card beside the design values.
@@ -84,7 +84,7 @@ Database (migration 4):
 - Read view `tenant_list_v`: tenant, current rent, due day, current rent due status, overdue flag (due date plus grace days passed and not Paid), reminders paused, active.
 
 Build:
-- Tenants list: search by name or phone, filter chips with counts (status, overdue, paused, inactive), 30 rows per page, sort by urgency (Under review, Submitted, Overdue, Pending, Upcoming, Paid).
+- Tenants list: search by name or phone, filter chips with counts (status, overdue, paused, inactive), 30 rows per page, sort by urgency (Not verified, Overdue, Due, Upcoming, Paid).
 - Add or edit form with validation (10 digit phone, positive rent, due date, move-in date). The due day is the joining day by default, as decided.
 - Tenant detail: contact, current rent and effective date, due date and period on separate lines, reminder switch, rent history, payment history, audit events, actions.
 - Plan usage line: "148 of 200 active tenants". Add tenant disabled at the limit, with the reason.
@@ -96,54 +96,39 @@ Exit: 150 test tenants load, search and filter fast; rent change keeps old dues 
 
 Design: Overview screen is done. The Upcoming label is now in the design system (Foundations and Components boards).
 
-Database (migration 5): `overview_metrics(period_start, period_end)` returning expected, collected, pending, overdue count, active tenants, needing review count. Definitions, to match the brief and decisions file:
+Database (migration 6; migration 5 is the status vocabulary, see `docs/status-spec.md`): `overview_metrics(period_start, period_end)` returning expected, collected, due, overdue count, active tenants, not verified count. Definitions, to match the brief and decisions file:
 - Expected: sum of rent dues with due date in the period.
 - Collected: dues in the period with status Paid.
-- Pending: all other dues in the period, including Submitted and Under review. Dues before their due date show as Upcoming and are left out of Pending and Overdue counts.
+- Due: unpaid and Not verified dues in the period whose due date has arrived. Upcoming dues are left out of Due and Overdue counts.
 - Overdue: unpaid dues where today is past due date plus grace days.
 
-Build: period picker, four totals, collected bar with basis text, "Needs your review" (top 3), "Recent confirmations" (top 2), WhatsApp health line from `integrations.status` and last reminder time, notifications bell from `notifications` with read marking.
+Build: period picker, four totals, collected bar with basis text, "Not verified" (top 3), "Recent confirmations" (top 2), WhatsApp health line from `integrations.status` and last reminder time, notifications bell from `notifications` with read marking.
 
 Workflow: with the reminders workflow running, send a real reminder to the test number and confirm the Overview "last reminder" line updates. Failed sends must show in the WhatsApp health line.
 Exit: totals match a hand count from SQL for the test data. Numbers are identical on the Overview and in the Tenants filters.
 
-### Phase 4: WhatsApp intake (workflow 0 and C)
+### Phases 4 and 5 (merged): WhatsApp intake and verification (workflows 0, C and D)
 
-This follows the brief: prove WhatsApp before building review.
+One n8n workflow, "PG Management - Intake - Incoming WhatsApp", built in stages. Prompt: `docs/prompts/phase-4-5-intake-and-verification.md`. Design: done. Boards 9a, 9b (queue and states), 10a (Not verified detail).
 
-n8n:
-- Workflow 0 proof of concept with the test number: send text, receive text, receive image, download media, disconnect and reconnect. Write the result in `docs/wapio-poc-results.md`. Decide whether Wapio is suitable. This is a gate.
-- Workflow C, incoming WhatsApp: one Webhook node, validate, map `sessionId` to workspace, deduplicate by provider message id, match tenant by phone, store the image in a private Storage bucket, create a `payment_submissions` row, send the "screenshot received, not yet confirmed" reply, write `message_log`.
-- Handle text, unsupported files, unknown numbers, a second screenshot after Paid (no second confirmation), and media download failure.
+Stage A, gate: Wapio proof of concept on the test number (text, image, media download, duplicates, reconnect, rate limits) plus a vision-model check on three real screenshots. Result in `docs/wapio-poc-results.md`. Decide whether Wapio is suitable.
 
-Database (migration 6): private `screenshots` bucket with workspace-scoped paths and policies, `worker_create_submission(...)` function for the `n8n_worker` role, and a signed-URL path for owners.
+Stage B, intake: one Webhook node, map `sessionId` to workspace, deduplicate, match tenant, create a `payment_submissions` row, send "We have received your payment screenshot and it is being checked." Migration 6 (`private.worker_receive_message`) and `supabase/tests/intake-phase-4.sql` already exist. Screenshot files are never stored.
 
-Build (dashboard): Payments tab, read only: a queue of submissions with tenant, time, status badge and thumbnail through short-lived signed URLs. Empty state "No submissions to review".
+Stage C, verification: download the image into memory, read amount and reference with a vision model through OpenRouter (swappable step), then migration 7 `private.worker_apply_verification`. Paid automatically only when the amount equals the rent due, a reference was read, and it was not used before in the workspace (`screenshot_auto`). Otherwise Not verified with a one-line reason, a clearer screenshot is requested (up to 2 resends), then the owner is notified in the dashboard. The image is deleted right after reading and execution data for this workflow is not saved.
 
-Workflow check: send the same screenshot twice (webhook retry) and confirm one submission. Send from an unknown number and confirm nothing is created for another workspace.
-Exit: a screenshot sent from the test phone appears in the dashboard within a minute, as Submitted, and the tenant gets the acknowledgement.
+Stage D, dashboard: Payments tab with the Not verified queue and tab badge count, and the Not verified detail (reason line, due date and period lines, link to the tenant, no image). Mark as Paid is Phase 6.
 
-### Phase 5: Extraction and review (workflow D)
-
-Design first: draw the Payments queue (tabs for To review and All), Submission detail with the screenshot viewer, the extracted values box, duplicate warning and the unreadable states.
-
-n8n workflow D: vision model through OpenRouter (swappable step), extract amount, reference, date and time, payer app, confidence. Store extracted values separately from confirmed values. Match to the likely rent due. Flag a duplicate reference within the workspace. If unclear, ask for a clearer screenshot up to the retry limit (2), then Under review and notify the owner. Never set Paid.
-
-Build (dashboard):
-- Payments queue with tabs, filters and the badge count on the tab.
-- Submission detail: screenshot with zoom, "Read from screenshot, not verified" box beside amount due, due date and period lines, duplicate warning, link to the tenant.
-- Realtime or polling refresh of the queue count.
-
-Workflow check: send a clear screenshot, a blurred one, a wrong-amount one, and a reused reference. Each must land in the right state with the right owner notification and no Paid status.
-Exit: all four cases behave per the brief; OCR values never appear in any "confirmed" field.
+Workflow check: clear, blurred, wrong-amount and reused-reference screenshots behave per `docs/status-spec.md`; the same screenshot twice, or the same webhook replayed, gives one result; an unknown number creates nothing; a second workspace with the same phone number is never touched; no image exists anywhere afterwards.
+Exit: a screenshot from the test phone is acknowledged at once and ends as Paid or Not verified within a minute, and the dashboard matches the boards.
 
 ### Phase 6: Confirmation and tenant message (workflow E)
 
 Database (migration 7):
-- `mark_rent_due_paid(rent_due_id, submission_id)`: checks access, checks not already Paid, inserts `payment_confirmations` (owner manual, confirmer id), sets the rent due Paid in one transaction, writes audit, writes a notification and a message outbox row. A second call does nothing and returns "already Paid".
+- `mark_rent_due_paid(rent_due_id, submission_id)`: checks access, checks not already Paid, inserts `payment_confirmations` (`owner_manual`, confirmer id), sets the rent due Paid in one transaction, writes audit, writes a notification and a message outbox row. A second call does nothing and returns "already Paid".
 - Optional `mark_rent_due_paid_without_submission` for cash or bank payments outside WhatsApp, same checks.
 
-Build (dashboard): Mark as Paid confirm (AlertDialog on tablet and desktop, bottom Sheet on phone) using the exact wording from the Components board, then a toast. Disable the button while saving to prevent double taps. Paid rows leave the review queue.
+Build (dashboard): Mark as Paid confirm (AlertDialog on tablet and desktop, bottom Sheet on phone) using the exact wording from the Components board, then a toast. Disable the button while saving to prevent double taps. Paid rows leave the Not verified queue.
 
 n8n workflow E: picks up the outbox row, sends the "payment confirmed" message once (idempotency key), marks the outbox row sent, retries on failure. Reminders stop automatically because the rent due is Paid.
 
@@ -199,7 +184,7 @@ Exit: the acceptance checklist in the brief passes for the pilot workspace.
 
 ## 6. Rules to hold in every phase
 
-- Paid only by the owner's confirmation. Nothing that reads a screenshot may set it.
+- Paid only by the owner or by the AI OCR workflow under the auto-pay rule in `docs/status-spec.md`. Unreadable or mismatching screenshots are Not verified, never Paid. Screenshots are deleted after reading and never shown.
 - Due date and rental period are always separate fields and separate lines on screen.
 - Historical rent amounts and rent dues are never edited. Changes add new rows with an effective date.
 - Every table and function is workspace scoped. A new table without a policy does not merge.
@@ -214,10 +199,9 @@ Add an entry here when a phase ends: date, what changed, what was left over.
 |---|---|---|
 | 0 | 8 Dec 2026 (awaiting review) | `dashboard/` created: Next.js 16, Tailwind 4, shadcn `base-nova` with theme tokens, Plus Jakarta Sans, status Badge variants, Button lg 48 px, 48 px fields, overlay shadows, Supabase browser and server clients, `.env.example`, `lib/format.ts`, `/design-check`. `/design-check` returns 200 in dev. `database.types.ts` generated through the Supabase MCP and the clients are typed. Supabase read check reaches the database; signed-out reads of `subscription_plans` are refused by row-level security (code 42501), so the row count shows after Phase 1 sign in. Left over: `form` has no file in this shadcn style, `field` added instead; not compared to the boards by eye or at 390/1280 px; `cacheComponents` turned off. |
 | 1 | 8 Dec 2026 (approved by owner) | Built: sign in, sign out, forgot and reset password (Supabase Auth), `src/proxy.ts` route protection, workspace lookup, "No PG is linked" state, app shell (bottom tab bar under 1120 px, shadcn Sidebar from 1120 px, header with PG name, bell and account menu with Sign out), five empty tabs, `supabase/scripts/create-workspace.sql`, `supabase/tests/isolation-phase-1.sql`. Checked: signed-out redirects and public pages respond correctly in dev. Not run: sign in with a real owner, the two SQL scripts (MCP is read-only), the isolation test, the reset email link, and the board comparison at 390/768/1280 px. Left over: bell does nothing until Phase 3; Payments count badge waits for Phase 3 or 4. Supabase Auth must allow the redirect URL `/auth/confirm` for the site URL. Review pass 8 Dec 2026: the five tabs now show the title only, the "No PG is linked" screen shows the message and Sign out only, the sidebar logo no longer uses hex colours, and `create-workspace.sql` is safe to run twice. Owner signed in and confirmed the PG name and tab navigation work. Route renamed from `/sign-in` to `/login`. Carried over, not yet checked: the isolation test (`supabase/tests/isolation-phase-1.sql`), the reset email link end to end (allow `http://localhost:3001/auth/confirm` in Supabase Auth), the design comparison at 390, 768 and 1280 px, and the "No PG is linked" screen with a user who has no membership. |
-| 2 | | |
+| 2 | 8 Dec 2026 (awaiting review) | Migration 4 applied 8 Dec 2026 (`supabase/migrations/20261208000004_tenant_functions.sql`), isolation-phase-2 passed (run through the MCP, rolled back), 150-tenant seed loaded (1,022 rent dues). Database time as the signed-in owner with row-level security: first page of 30 about 33 ms, filter counts about 37 ms, search about 36 ms. Page and browser timing not measured. Built: (create_tenant, update_tenant, change_rent, set_reminders_paused, deactivate_tenant, `tenant_list_v`, `tenant_counts`, owner write policies on tenants and rent terms removed, select grants), `supabase/tests/isolation-phase-2.sql`, `supabase/scripts/seed-150-tenants.sql`. Dashboard: `/tenants` list (search, chips with counts, groups, Load more, empty, no-result, loading and limit states), `/tenants/new`, `/tenants/[id]/edit`, `/tenants/[id]` with Change rent and Mark inactive (sheet on phone, dialog from 768 px) and the reminders switch. `tsc` passes and there is no hex colour in `src/components` or `src/app`. Not run: any signed-in screen, the 390/768/1280 px board comparison, the n8n checks. `database.types.ts` entries for the new view and functions were checked against the generated types and match. Detail and form screens sit in a `(flow)` layout without the bottom tab bar, as the boards show. |
 | 3 | | |
-| 4 | | |
-| 5 | | |
+| 4 and 5 (merged) | | |
 | 6 | | |
 | 7 | | |
 | 8 | | |
