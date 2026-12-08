@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { AlertTriangleIcon, CalendarOffIcon, CheckIcon, ClockIcon, EyeIcon, TriangleAlertIcon, UsersIcon } from "lucide-react";
+import { AlertTriangleIcon, CalendarOffIcon, TriangleAlertIcon, UsersIcon } from "lucide-react";
 
+import { CollectionTrend } from "@/components/overview/collection-trend";
 import { MonthPicker } from "@/components/overview/month-picker";
 import { OverviewRow, OverviewSection } from "@/components/overview/overview-list";
-import { StatusDonut } from "@/components/overview/status-donut";
-import { TenantMovement } from "@/components/overview/tenant-movement";
+import { OccupancyCard } from "@/components/overview/occupancy-card";
+import { RentStatusBar } from "@/components/overview/rent-status-bar";
+import { QuickActions } from "@/components/overview/quick-actions";
 import { Button } from "@/components/ui/button";
-import { formatRupees, formatShortDate } from "@/lib/format";
+import { addDaysToIso, formatRupees, formatRupeesCompact, formatShortDate, getTodayIso } from "@/lib/format";
 import { historyUrl, monthLabel, parseHistoryQuery } from "@/lib/rent-history";
 import { getSettingsOverview } from "@/lib/settings";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
@@ -22,18 +24,29 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
   const [selectedYear, selectedMonthNumber] = month.split("-").map(Number);
   const nextMonthStart = new Date(Date.UTC(selectedYear, selectedMonthNumber, 1)).toISOString().slice(0, 10);
 
-  const [totalsResult, overdueResult, notVerifiedResult, paidResult, upcomingResult, joinedResult, movedOutResult, settingsOverview] = await Promise.all([
+  const todayIso = getTodayIso();
+  const trendMonths = Array.from({ length: 6 }, (item, index) => {
+    const value = new Date(Date.UTC(selectedYear, selectedMonthNumber - 1 - (5 - index), 1)).toISOString().slice(0, 7);
+    return { value, label: monthLabel(value).split(" ")[0] };
+  });
+  const trendPromise = Promise.all(
+    trendMonths.map((entry) => supabase.rpc("rent_history_totals", { target_workspace_id: workspaceId, month_start: `${entry.value}-01` })),
+  );
+  const [totalsResult, overdueResult, dueResult, upcomingInMonthResult, paidResult, upcomingResult, joinedResult, movedOutResult, settingsOverview] = await Promise.all([
     supabase.rpc("rent_history_totals", { target_workspace_id: workspaceId, month_start: monthStart }),
-    supabase.rpc("rent_history", { target_workspace_id: workspaceId, month_start: monthStart, status_filter: "overdue", page_limit: 3 }),
-    supabase.rpc("rent_history", { target_workspace_id: workspaceId, month_start: monthStart, status_filter: "not_verified", page_limit: 3 }),
+    supabase.rpc("rent_history", { target_workspace_id: workspaceId, month_start: monthStart, status_filter: "overdue", page_limit: 5 }),
+    supabase.rpc("rent_history", { target_workspace_id: workspaceId, month_start: monthStart, status_filter: "due", page_limit: 5 }),
+    supabase.rpc("rent_history", { target_workspace_id: workspaceId, month_start: monthStart, status_filter: "upcoming", page_limit: 5 }),
     supabase.rpc("rent_history", { target_workspace_id: workspaceId, month_start: monthStart, status_filter: "paid", page_limit: 60 }),
     supabase
       .from("tenant_list_v")
       .select("tenant_id, full_name, rent_due_amount_minor, due_date")
       .eq("active", true)
       .eq("display_label", "upcoming")
+      .gte("due_date", todayIso)
+      .lte("due_date", addDaysToIso(todayIso, 7))
       .order("due_date", { ascending: true })
-      .limit(3),
+      .limit(5),
     supabase
       .from("tenants")
       .select("id, full_name", { count: "exact" })
@@ -54,7 +67,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
   ]);
 
   const totals = totalsResult.data?.[0];
-  if (totalsResult.error || overdueResult.error || notVerifiedResult.error || paidResult.error || !totals) {
+  if (totalsResult.error || overdueResult.error || dueResult.error || upcomingInMonthResult.error || paidResult.error || !totals) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 min-[1120px]:max-w-none">
         <h2 className="text-[28px] leading-9 font-bold">Overview</h2>
@@ -97,7 +110,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
             {hasTenants ? "Pick another month to see its rents." : "Add a tenant and their rent shows up here."}
           </p>
           {hasTenants ? null : (
-            <Button render={<Link href="/tenants" />} nativeButton={false}>
+            <Button render={<Link href="/tenants/new" />} nativeButton={false}>
               Add tenant
             </Button>
           )}
@@ -107,58 +120,57 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
   }
 
   const percentCollected = totals.expected_minor > 0 ? Math.round((totals.collected_minor / totals.expected_minor) * 100) : 0;
-  const toCollectMinor = totals.expected_minor - totals.collected_minor;
-  const donutSegments = [
-    { label: "Paid", count: totals.paid_count, amountMinor: Number(totals.collected_minor), color: "bg-status-paid", strokeColor: "stroke-status-paid", Icon: CheckIcon },
-    { label: "Not verified", count: totals.not_verified_count, amountMinor: Number(totals.not_verified_minor), color: "bg-status-not-verified", strokeColor: "stroke-status-not-verified", Icon: EyeIcon },
-    { label: "Yet to pay", count: totals.due_count + totals.upcoming_count, amountMinor: Number(totals.open_minor), color: "bg-input", strokeColor: "stroke-input", Icon: ClockIcon },
-    { label: "Overdue", count: totals.overdue_count, amountMinor: Number(totals.overdue_minor), color: "bg-status-overdue", strokeColor: "stroke-status-overdue", Icon: AlertTriangleIcon },
+  const notReceivedMinor = Number(totals.open_minor) + Number(totals.overdue_minor);
+  const notReceivedCount = totals.due_count + totals.upcoming_count + totals.overdue_count;
+  const statusSegments = [
+    { label: "Received", amountMinor: Number(totals.collected_minor), color: "bg-status-paid" },
+    { label: "Verification pending", amountMinor: Number(totals.not_verified_minor), color: "bg-status-not-verified" },
+    { label: "Yet to pay", amountMinor: Number(totals.open_minor), color: "bg-input" },
+    { label: "Overdue", amountMinor: Number(totals.overdue_minor), color: "bg-status-overdue" },
   ];
-
+  const trendResults = await trendPromise;
+  const trend = trendMonths.map((entry, index) => ({
+    month: entry.value,
+    label: entry.label,
+    fullLabel: monthLabel(entry.value),
+    expectedMinor: Number(trendResults[index].data?.[0]?.expected_minor ?? 0),
+    collectedMinor: Number(trendResults[index].data?.[0]?.collected_minor ?? 0),
+    verificationPendingMinor: Number(trendResults[index].data?.[0]?.not_verified_minor ?? 0),
+    overdueMinor: Number(trendResults[index].data?.[0]?.overdue_minor ?? 0),
+    paidCount: Number(trendResults[index].data?.[0]?.paid_count ?? 0),
+    rentCount: Number(trendResults[index].data?.[0]?.all_count ?? 0),
+  }));
 
   const tiles = [
-    { label: "Expected", amount: formatRupees(totals.expected_minor), note: "", color: "", href: "" },
+    { label: "Total rent", amount: formatRupeesCompact(totals.expected_minor), note: `${totals.all_count} ${totals.all_count === 1 ? "tenant" : "tenants"}`, color: "", href: historyUrl({ month }) },
     {
-      label: "Collected",
-      amount: formatRupees(totals.collected_minor),
-      note: `${totals.paid_count} paid`,
+      label: "Received",
+      amount: formatRupeesCompact(totals.collected_minor),
+      note: `${totals.paid_count} ${totals.paid_count === 1 ? "tenant" : "tenants"} paid`,
       color: "text-status-paid",
       href: historyUrl({ month, filter: "paid" }),
     },
-    { label: "To collect", amount: formatRupees(toCollectMinor), note: "", color: "", href: "" },
     {
-      label: "Overdue",
-      amount: formatRupees(totals.overdue_minor),
-      note: `${totals.overdue_count} ${totals.overdue_count === 1 ? "tenant" : "tenants"}`,
+      label: "Not received",
+      amount: formatRupeesCompact(notReceivedMinor),
+      note: `${notReceivedCount} ${notReceivedCount === 1 ? "tenant" : "tenants"}`,
+      color: "",
+      href: historyUrl({ month, filter: totals.overdue_count > 0 ? "overdue" : "due" }),
+    },
+    {
+      label: "Late payments",
+      amount: formatRupeesCompact(totals.overdue_minor),
+      note: `${totals.overdue_count} ${totals.overdue_count === 1 ? "tenant" : "tenants"} late`,
       color: totals.overdue_count > 0 ? "text-status-overdue" : "",
       href: historyUrl({ month, filter: "overdue" }),
     },
   ];
 
-  const attentionRows = [
-    ...(overdueResult.data ?? []).map((rent) => ({
-      key: rent.rent_due_id,
-      name: rent.tenant_name,
-      badge: "overdue",
-      href: `/tenants/${rent.tenant_id}`,
-      daysLate: rent.overdue_days ?? 0,
-      amountMinor: rent.amount_minor,
-    })),
-    ...(notVerifiedResult.data ?? []).map((rent) => ({
-      key: rent.rent_due_id,
-      name: rent.tenant_name,
-      badge: "not_verified",
-      href: `/payments/${rent.rent_due_id}`,
-      daysLate: 0,
-      amountMinor: rent.amount_minor,
-    })),
-  ].slice(0, 4);
-  const attentionTotal = totals.overdue_count + totals.not_verified_count;
-  const attentionLink = totals.overdue_count > 0 ? historyUrl({ month, filter: "overdue" }) : historyUrl({ month, filter: "not_verified" });
+  const notReceivedRows = [...(overdueResult.data ?? []), ...(dueResult.data ?? []), ...(upcomingInMonthResult.data ?? [])].slice(0, 5);
 
   const recentPaid = [...(paidResult.data ?? [])]
     .sort((first, second) => `${second.paid_on ?? ""}${second.due_date}`.localeCompare(`${first.paid_on ?? ""}${first.due_date}`))
-    .slice(0, 3);
+    .slice(0, 5);
 
   const upcomingRows = upcomingResult.data ?? [];
 
@@ -167,30 +179,24 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
       {title}
 
       <div className="grid grid-cols-2 gap-3 min-[1120px]:grid-cols-4">
-        {tiles.map((tile) => {
-          const content = (
-            <>
-              <p className="text-[13px] leading-[18px] text-muted-foreground">{tile.label}</p>
-              <p className={`text-[22px] leading-7 font-bold tabular-nums ${tile.color}`}>{tile.amount}</p>
-              <p className="min-h-[18px] text-[13px] leading-[18px] text-muted-foreground">{tile.note}</p>
-            </>
-          );
-          const tileClass = "flex min-h-[88px] flex-col gap-0.5 rounded-2xl border bg-card p-4";
-          return tile.href ? (
-            <Link key={tile.label} href={tile.href} className={`${tileClass} outline-none hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-accent`}>
-              {content}
-            </Link>
-          ) : (
-            <div key={tile.label} className={tileClass}>
-              {content}
-            </div>
-          );
-        })}
+        {tiles.map((tile) => (
+          <Link
+            key={tile.label}
+            href={tile.href}
+            className="flex min-h-[88px] flex-col gap-0.5 rounded-2xl border bg-card p-4 outline-none hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-accent"
+          >
+            <p className="text-[13px] leading-[18px] text-muted-foreground">{tile.label}</p>
+            <p className={`text-[22px] leading-7 font-bold tabular-nums ${tile.color}`}>{tile.amount}</p>
+            <p className="min-h-[18px] text-[13px] leading-[18px] text-muted-foreground">{tile.note}</p>
+          </Link>
+        ))}
       </div>
 
+      <RentStatusBar segments={statusSegments} percentCollected={percentCollected} />
+
       <div className="grid items-stretch gap-6 min-[1120px]:grid-cols-2">
-        <StatusDonut segments={donutSegments} percentCollected={percentCollected} />
-        <TenantMovement
+        <CollectionTrend months={trend} selectedMonth={month} />
+        <OccupancyCard
           activeCount={Number(settingsOverview?.active_tenant_count ?? 0)}
           limit={settingsOverview?.active_tenant_limit ?? null}
           monthName={monthLabel(month).split(" ")[0]}
@@ -202,21 +208,26 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
       </div>
 
       <div className="grid items-start gap-6 min-[1120px]:grid-cols-2">
-        {attentionRows.length > 0 ? (
-          <OverviewSection title="Needs your attention" linkLabel={`All ${attentionTotal}`} linkHref={attentionLink}>
-            {attentionRows.map((row) => (
+        {notReceivedRows.length > 0 ? (
+          <OverviewSection
+            title={`Rent not received${totals.overdue_count > 0 ? ` · ${totals.overdue_count} overdue` : ""}`}
+            linkLabel="View all"
+            linkHref={historyUrl({ month, filter: totals.overdue_count > 0 ? "overdue" : "due" })}
+          >
+            {notReceivedRows.map((rent) => (
               <OverviewRow
-                key={row.key}
-                name={row.name}
-                href={row.href}
-                badge={row.badge}
+                key={rent.rent_due_id}
+                name={rent.tenant_name}
+                href={`/tenants/${rent.tenant_id}`}
+                badge={rent.display_label}
                 support={
                   <>
-                    <span>{formatRupees(row.amountMinor)}</span>
-                    {row.daysLate > 0 ? (
+                    <span>{formatRupees(rent.amount_minor)}</span>
+                    <span>Due {formatShortDate(rent.due_date)}</span>
+                    {(rent.overdue_days ?? 0) > 0 ? (
                       <span className="inline-flex items-center gap-[3px] font-semibold whitespace-nowrap text-status-overdue">
                         <AlertTriangleIcon className="size-[13px]" strokeWidth={2.25} />
-                        {row.daysLate} {row.daysLate === 1 ? "day" : "days"} late
+                        {rent.overdue_days} {rent.overdue_days === 1 ? "day" : "days"} late
                       </span>
                     ) : null}
                   </>
@@ -226,39 +237,53 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
           </OverviewSection>
         ) : (
           <section className="flex flex-col gap-2">
-            <h3 className="flex min-h-11 items-center text-[17px] leading-6 font-semibold">Needs your attention</h3>
-            <p className="rounded-2xl border bg-card px-4 py-5 text-[15px] leading-[22px] text-muted-foreground">Nothing is overdue or waiting to be verified.</p>
+            <h3 className="flex min-h-11 items-center text-[17px] leading-6 font-semibold">Rent not received</h3>
+            <p className="rounded-2xl border bg-card px-4 py-5 text-[15px] leading-[22px] text-muted-foreground">Every rent for this month is received or waiting to be verified.</p>
           </section>
         )}
 
-        {recentPaid.length > 0 ? (
-          <OverviewSection title="Recent payments" linkLabel="History" linkHref={historyUrl({ month, filter: "paid" })}>
-            {recentPaid.map((rent) => (
-              <OverviewRow
-                key={rent.rent_due_id}
-                name={rent.tenant_name}
-                href={`/tenants/${rent.tenant_id}`}
-                badge="paid"
-                support={[formatRupees(rent.amount_minor), rent.source, rent.paid_on ? formatShortDate(rent.paid_on) : null].filter(Boolean).join(" · ")}
-              />
-            ))}
-          </OverviewSection>
-        ) : null}
-
-        {upcomingRows.length > 0 ? (
-          <OverviewSection title="Coming up" linkLabel="Tenants" linkHref="/tenants?filter=upcoming">
-            {upcomingRows.map((tenant) => (
-              <OverviewRow
-                key={tenant.tenant_id ?? ""}
-                name={tenant.full_name ?? ""}
-                href={`/tenants/${tenant.tenant_id}`}
-                badge="upcoming"
-                support={`${formatRupees(tenant.rent_due_amount_minor ?? 0)} · due ${formatShortDate(tenant.due_date ?? "")}`}
-              />
-            ))}
-          </OverviewSection>
-        ) : null}
+        <section className="flex flex-col gap-2">
+          {upcomingRows.length > 0 ? (
+            <OverviewSection title="Upcoming rent · next 7 days" linkLabel="View all" linkHref="/tenants?filter=upcoming">
+              {upcomingRows.map((tenant) => (
+                <OverviewRow
+                  key={tenant.tenant_id ?? ""}
+                  name={tenant.full_name ?? ""}
+                  href={`/tenants/${tenant.tenant_id}`}
+                  badge="upcoming"
+                  support={`${formatRupees(tenant.rent_due_amount_minor ?? 0)} · due ${formatShortDate(tenant.due_date ?? "")}`}
+                />
+              ))}
+            </OverviewSection>
+          ) : (
+            <>
+              <h3 className="flex min-h-11 items-center text-[17px] leading-6 font-semibold">Upcoming rent · next 7 days</h3>
+              <p className="rounded-2xl border bg-card px-4 py-5 text-[15px] leading-[22px] text-muted-foreground">No rent is due in the next 7 days.</p>
+            </>
+          )}
+        </section>
       </div>
+
+      {recentPaid.length > 0 ? (
+        <OverviewSection title="Recent payments" linkLabel="View all" linkHref="/payments?tab=all">
+          {recentPaid.map((rent) => (
+            <OverviewRow
+              key={rent.rent_due_id}
+              name={rent.tenant_name}
+              href={`/tenants/${rent.tenant_id}`}
+              badge="paid"
+              support={[formatRupees(rent.amount_minor), rent.paid_on ? formatShortDate(rent.paid_on) : null, rent.source].filter(Boolean).join(" · ")}
+            />
+          ))}
+        </OverviewSection>
+      ) : (
+        <section className="flex flex-col gap-2">
+          <h3 className="flex min-h-11 items-center text-[17px] leading-6 font-semibold">Recent payments</h3>
+          <p className="rounded-2xl border bg-card px-4 py-5 text-[15px] leading-[22px] text-muted-foreground">No rent has been received in {monthLabel(month)} yet.</p>
+        </section>
+      )}
+
+      <QuickActions />
     </div>
   );
 }

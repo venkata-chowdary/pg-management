@@ -26,6 +26,19 @@ export function formatRupees(amountMinor: number | string) {
   return `${sign}₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Math.abs(rupees))}`;
 }
 
+export function formatRupeesCompact(amountMinor: number | string) {
+  const rupees = Math.round(Number(amountMinor) / 100);
+  const absolute = Math.abs(rupees);
+  const sign = rupees < 0 ? "-" : "";
+  if (absolute >= 10000000) {
+    return `${sign}₹${parseFloat((absolute / 10000000).toFixed(2))}Cr`;
+  }
+  if (absolute >= 100000) {
+    return `${sign}₹${parseFloat((absolute / 100000).toFixed(2))}L`;
+  }
+  return formatRupees(amountMinor);
+}
+
 export function formatShortDate(value: string | Date, today: Date = new Date()) {
   const { year, month, day } = getCalendarParts(value);
   const thisYear = getCalendarParts(today).year;

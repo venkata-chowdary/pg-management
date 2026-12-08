@@ -3,7 +3,7 @@ import { UserMinusIcon, UserPlusIcon } from "lucide-react";
 
 type TenantName = { id: string; full_name: string };
 
-export function TenantMovement({
+export function OccupancyCard({
   activeCount,
   limit,
   monthName,
@@ -20,7 +20,12 @@ export function TenantMovement({
   movedOutCount: number;
   movedOutNames: TenantName[];
 }) {
-  const usedPercent = limit ? Math.min(Math.round((activeCount / limit) * 100), 100) : 0;
+  const occupiedPercent = limit ? Math.min(Math.round((activeCount / limit) * 100), 100) : 0;
+  const metrics = [
+    { label: "Total tenants", value: limit ?? "No limit" },
+    { label: "Active tenants", value: activeCount },
+    { label: "Vacant slots", value: limit ? Math.max(limit - activeCount, 0) : "-" },
+  ];
   const movements = [
     { label: "Joined", count: joinedCount, names: joinedNames, Icon: UserPlusIcon, tone: "text-status-paid", soft: "bg-status-paid-soft" },
     { label: "Moved out", count: movedOutCount, names: movedOutNames, Icon: UserMinusIcon, tone: "text-status-due", soft: "bg-muted" },
@@ -29,23 +34,29 @@ export function TenantMovement({
   return (
     <section className="flex flex-col gap-4 rounded-2xl border bg-card p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[15px] leading-[22px] font-semibold">Tenants</h3>
+        <h3 className="text-[15px] leading-[22px] font-semibold">PG occupancy</h3>
         <Link href="/tenants" className="text-[13px] leading-[18px] font-semibold text-primary">
           See all
         </Link>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <p className="flex items-baseline gap-2 tabular-nums">
-          <span className="text-[28px] leading-9 font-bold">{activeCount}</span>
-          <span className="text-[13px] leading-[18px] text-muted-foreground">active{limit ? ` of ${limit} on your plan` : ""}</span>
-        </p>
-        {limit ? (
-          <div role="img" aria-label={`${usedPercent}% of the plan limit used`} className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${usedPercent}%` }} />
+      <div className="grid grid-cols-3 gap-3">
+        {metrics.map((metric) => (
+          <div key={metric.label} className="flex flex-col">
+            <p className="text-[22px] leading-7 font-bold tabular-nums">{metric.value}</p>
+            <p className="text-[13px] leading-[18px] text-muted-foreground">{metric.label}</p>
           </div>
-        ) : null}
+        ))}
       </div>
+
+      {limit ? (
+        <div className="flex flex-col gap-1.5">
+          <div role="img" aria-label={`${occupiedPercent}% of the plan slots are filled`} className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${occupiedPercent}%` }} />
+          </div>
+          <p className="text-[13px] leading-[18px] text-muted-foreground tabular-nums">{occupiedPercent}% filled</p>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-2 gap-3">
         {movements.map((movement) => (
@@ -54,9 +65,7 @@ export function TenantMovement({
               <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${movement.soft} ${movement.tone}`}>
                 <movement.Icon className="size-4" strokeWidth={2} />
               </span>
-              <div className="min-w-0">
-                <p className="text-[22px] leading-7 font-bold tabular-nums">{movement.count}</p>
-              </div>
+              <p className="text-[22px] leading-7 font-bold tabular-nums">{movement.count}</p>
             </div>
             <p className="text-[13px] leading-[18px] font-semibold">
               {movement.label} in {monthName}
