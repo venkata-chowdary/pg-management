@@ -9,6 +9,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { signOutAction } from "@/app/(auth)/actions";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { countNotVerified } from "@/lib/payments";
+import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getWorkspaceContext } from "@/lib/workspace";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
@@ -33,14 +34,27 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     );
   }
 
-  const notVerifiedCount = await countNotVerified();
+  const supabase = await createSupabaseServerClient();
+  const [notVerifiedCount, unreadResult] = await Promise.all([
+    countNotVerified(),
+    supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("workspace_id", context.workspace.id)
+      .is("read_at", null),
+  ]);
 
   return (
     <SidebarProvider>
       <AutoRefresh seconds={60} />
       <AppSidebar notVerifiedCount={notVerifiedCount} />
       <SidebarInset>
-        <AppHeader workspaceName={context.workspace.name} userEmail={context.user.email ?? ""} />
+        <AppHeader
+          workspaceId={context.workspace.id}
+          workspaceName={context.workspace.name}
+          userEmail={context.user.email ?? ""}
+          unreadCount={unreadResult.count ?? 0}
+        />
         <main className="flex-1 p-4 pb-24 md:p-6 md:pb-24 min-[1120px]:pb-6">{children}</main>
         <BottomTabBar notVerifiedCount={notVerifiedCount} />
       </SidebarInset>

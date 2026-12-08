@@ -835,6 +835,55 @@ export type Database = {
           active_tenant_limit: number | null
         }[]
       }
+      rent_history: {
+        Args: {
+          target_workspace_id: string
+          month_start: string
+          status_filter?: string
+          tenant_filter?: string | null
+          search_text?: string | null
+          page_limit?: number
+          page_offset?: number
+        }
+        Returns: {
+          rent_due_id: string
+          tenant_id: string
+          tenant_name: string
+          due_date: string
+          period_start: string
+          period_end: string
+          amount_minor: number
+          display_label: string
+          overdue_days: number | null
+          paid_on: string | null
+          source: string | null
+          reason: string | null
+        }[]
+      }
+      rent_history_totals: {
+        Args: { target_workspace_id: string; month_start: string; tenant_filter?: string | null; search_text?: string | null }
+        Returns: {
+          collected_minor: number
+          expected_minor: number
+          all_count: number
+          paid_count: number
+          not_verified_count: number
+          due_count: number
+          overdue_count: number
+          upcoming_count: number
+          not_verified_minor: number
+          open_minor: number
+          overdue_minor: number
+        }[]
+      }
+      mark_notifications_read: {
+        Args: { notification_ids: string[] }
+        Returns: number
+      }
+      mark_all_notifications_read: {
+        Args: Record<string, never>
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never

@@ -1,6 +1,6 @@
 "use client";
 
-import { BellIcon, LogOutIcon } from "lucide-react";
+import { LogOutIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -11,8 +11,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { signOutAction } from "@/app/(auth)/actions";
+import { NotificationsBell } from "@/components/notifications/notifications-bell";
 
-export function AppHeader({ workspaceName, userEmail }: { workspaceName: string; userEmail: string }) {
+export function AppHeader({
+  workspaceId,
+  workspaceName,
+  userEmail,
+  unreadCount,
+}: {
+  workspaceId: string;
+  workspaceName: string;
+  userEmail: string;
+  unreadCount: number;
+}) {
   const initials = workspaceName
     .split(" ")
     .filter(Boolean)
@@ -23,13 +34,7 @@ export function AppHeader({ workspaceName, userEmail }: { workspaceName: string;
   return (
     <header className="sticky top-0 z-10 flex min-h-[60px] items-center gap-1 border-b bg-card px-4">
       <h1 className="min-w-0 flex-1 truncate text-[17px] leading-6 font-semibold">{workspaceName}</h1>
-      <button
-        type="button"
-        aria-label="Notifications"
-        className="flex size-11 items-center justify-center rounded-xl outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-accent"
-      >
-        <BellIcon className="size-[22px]" strokeWidth={1.75} />
-      </button>
+      <NotificationsBell workspaceId={workspaceId} unreadCount={unreadCount} />
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label="Account menu"

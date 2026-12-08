@@ -44,9 +44,9 @@ Written 7 Dec 2026. Source of truth for product rules stays `docs/PG_Rent_Collec
 | 1 | Supabase project ref: `acugjwgwtugrwytbdbxo` (received 7 Dec 2026). Migrations 1 to 3 applied (user reported success on all three, 7 Dec 2026) | Applying migrations |
 | 2 | Whether to output importable n8n workflow JSON, or give an n8n API URL and key (the n8n MCP failed to connect) | Building workflows |
 | 3 | Wapio session ID for the PG number (still needed). Test tenant number: 918897642689 (given 7 Dec 2026), loaded by `supabase/seed-test.sql` | Workflow 0 proof of concept |
-| 4 | Whether the owner's alert number differs from the business WhatsApp number | Owner notifications |
+| 4 | Decided 8 Dec 2026: the owner's alert goes to the owner's own personal WhatsApp number (`workspaces.owner_phone`), which is different from the connected business number | Owner notifications |
 | 5 | Reminders stop after day +4 (decided). Owner is told through the dashboard and summary | Reminder workflow |
-| 6 | Owner summary time and content | Summary workflow |
+| 6 | Decided 8 Dec 2026: one daily digest at 10:00 account time (inside the 9:00 to 20:00 window), sent only when rents are past the grace period and still unpaid. Wording: "PG Rent: 3 tenants are overdue (₹24,000). Open the dashboard to see who." Sent to `workspaces.owner_phone`. If that is empty, only the dashboard notification is created | Workflow F |
 | 7 | Wapio incoming image payload and media download format (unknown, to capture in the proof of concept) | Workflow C |
 
 ## Workflow list

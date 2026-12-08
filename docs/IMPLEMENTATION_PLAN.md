@@ -148,7 +148,7 @@ Exit: owner is told about overdue rent in the dashboard and on WhatsApp once.
 
 ### Phase 8: Settings and connection health
 
-Design first: draw Settings (WhatsApp connection, reminder schedule, grace period, plan usage, account) and the disconnected and failed states.
+Design: done. Boards 12a (Settings), 12b (Reminders), 12c (WhatsApp connection: connected, disconnected, checking, still disconnected), 12d (Settings states and the disconnected banner), 12e (Reminders errors and saved, plan limit reached), 12f (Settings, desktop).
 
 Build:
 - WhatsApp connection card: status, last check, Reconnect guidance. Health check runs inside an existing n8n workflow (Wapio Get Status) and writes `integrations.status`; a disconnect creates a `whatsapp_disconnected` notification.
@@ -177,7 +177,7 @@ Exit: the acceptance checklist in the brief passes for the pilot workspace.
 | Wapio suitability result | Phase 4 gate | Brief, risk 1 |
 | Wapio incoming image and media format | Phase 4 | Decisions file, item 7 |
 | Whether the owner alert number differs from the business number | Phases 3 and 7 | Decisions file, item 4 |
-| Owner summary time and content | Phase 7 | Decisions file, item 6 |
+| Owner summary time and content (decided 8 Dec 2026: daily digest at 10:00) | Phase 7 | Decisions file, item 6 |
 | Plan names, prices and billing | Phase 9 (limit enforcement works without prices) | Brief, section 12 |
 | Screenshot retention period | Phase 9 | Brief, section 13 |
 | Trusted bank or UPI feed | Not in the MVP. Manual confirmation only | Brief, risk 2 |
@@ -203,6 +203,6 @@ Add an entry here when a phase ends: date, what changed, what was left over.
 | 3 | | |
 | 4 and 5 (merged) | | |
 | 6 | 8 Dec 2026 (built, awaiting migration, workflow import and review) | Written, not applied: migration 8 (`20261208000008_mark_as_paid.sql`: `public.mark_rent_due_paid`, outbox columns on `message_log`, `private.worker_claim_confirmation_messages`, `worker_mark_message_sent`, `worker_mark_message_failed`), `supabase/tests/mark-as-paid-phase-6.sql`, workflow E exported to `n8n/workflows/confirmation-send-paid-message.json` (any hour, decided by owner). Dashboard: Mark as Paid button, confirm sheet or dialog, toast, Confirmed by line on the payment detail, and the "Marked Paid by you" activity line. `tsc` and eslint pass. Migrations 6, 7 and 8 applied 8 Dec 2026 and `mark-as-paid-phase-6.sql` passed. Deferred until development is done (Wapio free trial ended): import and run workflow E, the double-send, broken-send and reminder checks, the test tenant and connected session setup, and the full rent cycle on the test number. Not run: any signed-in screen and the board comparison at 390 and 1280 px. |
-| 7 | | |
+| 7 | 8 Dec 2026 (built, awaiting migration 9, workflow import and review) | Written, not applied: migration 9 (`20261208000009_history_notifications.sql`: `rent_history_v`, `rent_history`, `rent_history_totals`, `mark_notifications_read`, `mark_all_notifications_read`, `private.worker_create_overdue_notifications`, `worker_claim_overdue_alerts`, `worker_mark_notification_sent/failed`), test `supabase/tests/history-notifications-phase-7.sql`, workflow `n8n/workflows/escalation-overdue-alerts.json`. Dashboard: Rent history at `/rent-history` and the Notifications sheet on the bell. Migrations 9 and 10 applied and the 8 SQL checks pass (8 Dec 2026). Migration 11 (`20261208000011_history_totals_amounts.sql`, amounts per status for the summary bar) written, not applied. Workflow imported into n8n (id `u0TDRZFIjIPzBMUy`, not published) and run once: created, claimed one digest, Wapio refused the send (409 session not connected, trial ended), alert went back to pending. Still open: live WhatsApp delivery, the second-run and break-the-send checks, query timing at 150 tenants, visual check of the screens |
 | 8 | | |
 | 9 | | |

@@ -196,7 +196,12 @@ export default async function TenantDetailPage({ params }: PageProps<"/tenants/[
           ) : null}
         </section>
 
-        <h3 className="text-[17px] leading-6 font-semibold">Rent history</h3>
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-[17px] leading-6 font-semibold">Rent history</h3>
+          <Link href={`/rent-history?tenant=${id}`} className="text-sm font-semibold text-primary outline-none focus-visible:underline">
+            See all
+          </Link>
+        </div>
         {dues.length === 0 ? (
           <p className="rounded-2xl border bg-card p-4 text-[13px] text-muted-foreground">No rent dues yet</p>
         ) : (
