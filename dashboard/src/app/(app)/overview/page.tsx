@@ -8,7 +8,7 @@ import { OccupancyCard } from "@/components/overview/occupancy-card";
 import { RentStatusBar } from "@/components/overview/rent-status-bar";
 import { QuickActions } from "@/components/overview/quick-actions";
 import { Button } from "@/components/ui/button";
-import { addDaysToIso, formatRupees, formatRupeesCompact, formatShortDate, getTodayIso } from "@/lib/format";
+import { addDaysToIso, formatRupees, formatRupeesCompact, formatRupeesOrDash, formatShortDate, getTodayIso } from "@/lib/format";
 import { historyUrl, monthLabel, parseHistoryQuery } from "@/lib/rent-history";
 import { getSettingsOverview } from "@/lib/settings";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
@@ -41,6 +41,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
     supabase
       .from("tenant_list_v")
       .select("tenant_id, full_name, rent_due_amount_minor, due_date")
+      .eq("workspace_id", workspaceId)
       .eq("active", true)
       .eq("display_label", "upcoming")
       .gte("due_date", todayIso)
@@ -66,8 +67,21 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
     getSettingsOverview(),
   ]);
 
+  const trendResults = await trendPromise;
   const totals = totalsResult.data?.[0];
-  if (totalsResult.error || overdueResult.error || dueResult.error || upcomingInMonthResult.error || paidResult.error || !totals) {
+  const trendFailed = trendResults.some((result) => result.error);
+  const loadFailed =
+    totalsResult.error ||
+    overdueResult.error ||
+    dueResult.error ||
+    upcomingInMonthResult.error ||
+    paidResult.error ||
+    upcomingResult.error ||
+    joinedResult.error ||
+    movedOutResult.error ||
+    trendFailed ||
+    !settingsOverview;
+  if (loadFailed || !totals) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 min-[1120px]:max-w-none">
         <h2 className="text-[28px] leading-9 font-bold">Overview</h2>
@@ -90,7 +104,12 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
     </div>
   );
 
-  if (totals.all_count === 0) {
+  const pendingCount = Number(totals.pending_count);
+  const pendingMinor = Number(totals.pending_minor);
+  const allCount = Number(totals.all_count) + pendingCount;
+  const expectedMinor = Number(totals.expected_minor) + pendingMinor;
+
+  if (allCount === 0) {
     const { count: tenantCount } = await supabase
       .from("tenants")
       .select("id", { count: "exact", head: true })
@@ -119,30 +138,29 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
     );
   }
 
-  const percentCollected = totals.expected_minor > 0 ? Math.round((totals.collected_minor / totals.expected_minor) * 100) : 0;
-  const notReceivedMinor = Number(totals.open_minor) + Number(totals.overdue_minor);
-  const notReceivedCount = totals.due_count + totals.upcoming_count + totals.overdue_count;
+  const percentCollected = expectedMinor > 0 ? Math.round((totals.collected_minor / expectedMinor) * 100) : 0;
+  const notReceivedMinor = Number(totals.open_minor) + Number(totals.overdue_minor) + pendingMinor;
+  const notReceivedCount = totals.due_count + totals.upcoming_count + totals.overdue_count + pendingCount;
   const statusSegments = [
     { label: "Received", amountMinor: Number(totals.collected_minor), color: "bg-status-paid" },
     { label: "Verification pending", amountMinor: Number(totals.not_verified_minor), color: "bg-status-not-verified" },
-    { label: "Yet to pay", amountMinor: Number(totals.open_minor), color: "bg-input" },
+    { label: "Yet to pay", amountMinor: Number(totals.open_minor) + pendingMinor, color: "bg-input" },
     { label: "Overdue", amountMinor: Number(totals.overdue_minor), color: "bg-status-overdue" },
   ];
-  const trendResults = await trendPromise;
   const trend = trendMonths.map((entry, index) => ({
     month: entry.value,
     label: entry.label,
     fullLabel: monthLabel(entry.value),
-    expectedMinor: Number(trendResults[index].data?.[0]?.expected_minor ?? 0),
+    expectedMinor: Number(trendResults[index].data?.[0]?.expected_minor ?? 0) + Number(trendResults[index].data?.[0]?.pending_minor ?? 0),
     collectedMinor: Number(trendResults[index].data?.[0]?.collected_minor ?? 0),
     verificationPendingMinor: Number(trendResults[index].data?.[0]?.not_verified_minor ?? 0),
     overdueMinor: Number(trendResults[index].data?.[0]?.overdue_minor ?? 0),
     paidCount: Number(trendResults[index].data?.[0]?.paid_count ?? 0),
-    rentCount: Number(trendResults[index].data?.[0]?.all_count ?? 0),
+    rentCount: Number(trendResults[index].data?.[0]?.all_count ?? 0) + Number(trendResults[index].data?.[0]?.pending_count ?? 0),
   }));
 
   const tiles = [
-    { label: "Total rent", amount: formatRupeesCompact(totals.expected_minor), note: `${totals.all_count} ${totals.all_count === 1 ? "tenant" : "tenants"}`, color: "", href: historyUrl({ month }) },
+    { label: "Total rent", amount: formatRupeesCompact(expectedMinor), note: `${allCount} ${allCount === 1 ? "tenant" : "tenants"}`, color: "", href: historyUrl({ month }) },
     {
       label: "Received",
       amount: formatRupeesCompact(totals.collected_minor),
@@ -151,7 +169,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
       href: historyUrl({ month, filter: "paid" }),
     },
     {
-      label: "Not received",
+      label: "Yet to collect",
       amount: formatRupeesCompact(notReceivedMinor),
       note: `${notReceivedCount} ${notReceivedCount === 1 ? "tenant" : "tenants"}`,
       color: "",
@@ -192,13 +210,13 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
         ))}
       </div>
 
-      <RentStatusBar segments={statusSegments} percentCollected={percentCollected} />
+      <RentStatusBar segments={statusSegments} percentCollected={percentCollected} notDueYetCount={pendingCount} notDueYetMinor={pendingMinor} />
 
       <div className="grid items-stretch gap-6 min-[1120px]:grid-cols-2">
         <CollectionTrend months={trend} selectedMonth={month} />
         <OccupancyCard
-          activeCount={Number(settingsOverview?.active_tenant_count ?? 0)}
-          limit={settingsOverview?.active_tenant_limit ?? null}
+          activeCount={Number(settingsOverview.active_tenant_count)}
+          limit={settingsOverview.active_tenant_limit ?? null}
           monthName={monthLabel(month).split(" ")[0]}
           joinedCount={joinedResult.count ?? 0}
           joinedNames={joinedResult.data ?? []}
@@ -251,7 +269,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/overvie
                   name={tenant.full_name ?? ""}
                   href={`/tenants/${tenant.tenant_id}`}
                   badge="upcoming"
-                  support={`${formatRupees(tenant.rent_due_amount_minor ?? 0)} · due ${formatShortDate(tenant.due_date ?? "")}`}
+                  support={`${formatRupeesOrDash(tenant.rent_due_amount_minor)} · due ${formatShortDate(tenant.due_date ?? "")}`}
                 />
               ))}
             </OverviewSection>

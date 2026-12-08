@@ -26,6 +26,13 @@ export function formatRupees(amountMinor: number | string) {
   return `${sign}₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Math.abs(rupees))}`;
 }
 
+export function formatRupeesOrDash(amountMinor: number | string | null | undefined) {
+  if (amountMinor === null || amountMinor === undefined) {
+    return "–";
+  }
+  return formatRupees(amountMinor);
+}
+
 export function formatRupeesCompact(amountMinor: number | string) {
   const rupees = Math.round(Number(amountMinor) / 100);
   const absolute = Math.abs(rupees);

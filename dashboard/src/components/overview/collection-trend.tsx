@@ -20,9 +20,11 @@ export function CollectionTrend({ months, selectedMonth }: { months: TrendMonth[
   const [hoveredMonth, setHoveredMonth] = useState("");
 
   const largestMinor = Math.max(...months.map((entry) => entry.expectedMinor), 1);
-  const step = 10 ** Math.floor(Math.log10(largestMinor)) / 2;
+  const roughStep = largestMinor / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+  const step = [1, 2, 2.5, 5, 10].map((multiplier) => multiplier * magnitude).find((candidate) => candidate >= roughStep) ?? 10 * magnitude;
   const topMinor = Math.ceil(largestMinor / step) * step;
-  const ticks = [topMinor, topMinor / 2, 0];
+  const ticks = Array.from({ length: Math.round(topMinor / step) + 1 }, (item, index) => topMinor - index * step);
 
   return (
     <section className="flex flex-col gap-4 rounded-2xl border bg-card p-4">

@@ -874,6 +874,8 @@ export type Database = {
           not_verified_minor: number
           open_minor: number
           overdue_minor: number
+          pending_count: number
+          pending_minor: number
         }[]
       }
       mark_notifications_read: {
