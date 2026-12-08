@@ -35,6 +35,7 @@ shadcn/ui is the component foundation. Components come from the shadcn CLI and a
 8. `9a`, `9b`: Payments queue and its states (Phases 4 and 5)
 9. `10a` to `10c`: Submission detail, needs-a-check variant, image viewer, Mark as Paid confirm and result (Phases 5 and 6)
 10. `11a` to `11e`: Rent history (phone, desktop table, states) and Notifications (sheet, states) (Phase 7)
+11. `12a` to `12f`: Settings, Reminders, WhatsApp connection and its states, plan limit, desktop (Phase 8)
 
 ## Statuses (from the brief)
 
