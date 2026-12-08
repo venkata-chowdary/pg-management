@@ -119,6 +119,9 @@ begin
   if totals.all_count <> totals.paid_count + totals.not_verified_count + totals.due_count + totals.overdue_count + totals.upcoming_count then
     raise exception 'check 4 failed: label counts do not add up to all_count';
   end if;
+  if totals.collected_minor + totals.not_verified_minor + totals.open_minor + totals.overdue_minor <> totals.expected_minor then
+    raise exception 'check 4 failed: status amounts do not add up to expected_minor';
+  end if;
 
   perform set_config('request.jwt.claims', json_build_object('sub', owner_a_id, 'role', 'authenticated')::text, true);
   set local role authenticated;
@@ -174,9 +177,9 @@ begin
 
   -- 6. Claiming twice returns the one digest once, with one message for both tenants.
   if true then
-    select count(*) into claim_count from private.worker_claim_overdue_alerts();
+    select count(*) into claim_count from private.worker_claim_overdue_alerts() where session_id = 'history_session_a';
     if claim_count <> 1 then raise exception 'check 6 failed: first claim returned % rows, expected 1', claim_count; end if;
-    select count(*) into claim_count from private.worker_claim_overdue_alerts();
+    select count(*) into claim_count from private.worker_claim_overdue_alerts() where session_id = 'history_session_a';
     if claim_count <> 0 then raise exception 'check 6 failed: second claim returned % rows, expected 0', claim_count; end if;
     select * into claimed from public.notifications where workspace_id = workspace_a_id and whatsapp_status = 'sending' limit 1;
     select count(distinct whatsapp_batch_id) into counted from public.notifications where workspace_id = workspace_a_id and whatsapp_status = 'sending';
@@ -184,17 +187,17 @@ begin
 
     -- 7. A failed send goes back to pending, tries up to 3 times, then writes one workflow_failure notification and stops.
     perform private.worker_mark_notification_failed(claimed.whatsapp_batch_id, 'test failure 1');
-    select count(*) into claim_count from private.worker_claim_overdue_alerts();
+    select count(*) into claim_count from private.worker_claim_overdue_alerts() where session_id = 'history_session_a';
     if claim_count <> 1 then raise exception 'check 7 failed: retry 2 was not claimed'; end if;
     perform private.worker_mark_notification_failed(claimed.whatsapp_batch_id, 'test failure 2');
-    select count(*) into claim_count from private.worker_claim_overdue_alerts();
+    select count(*) into claim_count from private.worker_claim_overdue_alerts() where session_id = 'history_session_a';
     if claim_count <> 1 then raise exception 'check 7 failed: retry 3 was not claimed'; end if;
     perform private.worker_mark_notification_failed(claimed.whatsapp_batch_id, 'test failure 3');
     select count(*) into counted from public.notifications where workspace_id = workspace_a_id and whatsapp_status = 'failed';
     if counted <> 2 then raise exception 'check 7 failed: % notifications failed, expected 2', counted; end if;
     select count(*) into failure_count from public.notifications where workspace_id = workspace_a_id and kind = 'workflow_failure';
     if failure_count <> 1 then raise exception 'check 7 failed: % workflow_failure notifications, expected 1', failure_count; end if;
-    select count(*) into claim_count from private.worker_claim_overdue_alerts();
+    select count(*) into claim_count from private.worker_claim_overdue_alerts() where session_id = 'history_session_a';
     if claim_count <> 0 then raise exception 'check 7 failed: a failed alert was claimed again'; end if;
     perform private.worker_mark_notification_failed(claimed.whatsapp_batch_id, 'test failure again');
     select count(*) into failure_count from public.notifications where workspace_id = workspace_a_id and kind = 'workflow_failure';
@@ -207,7 +210,7 @@ begin
   update public.notifications set whatsapp_status = 'pending', whatsapp_attempts = 0, whatsapp_batch_id = null where workspace_id = workspace_a_id and kind = 'grace_period_passed';
   update public.rent_dues set status = 'paid' where id in (due_overdue_id, due_not_verified_id);
   if true then
-    select count(*) into claim_count from private.worker_claim_overdue_alerts();
+    select count(*) into claim_count from private.worker_claim_overdue_alerts() where session_id = 'history_session_a';
     if claim_count <> 0 then raise exception 'check 8 failed: a digest was claimed for rents that are all Paid'; end if;
     select count(*) into counted from public.notifications where workspace_id = workspace_a_id and kind = 'grace_period_passed' and whatsapp_status = 'not_needed';
     if counted <> 2 then raise exception 'check 8 failed: % notifications set to not_needed, expected 2', counted; end if;
