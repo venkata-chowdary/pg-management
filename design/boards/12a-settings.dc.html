@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.m{font:400 13px/18px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#566074}
+.b{font:600 15px/22px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#121826}
+.h1{font:700 22px/28px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#121826}
+.p{font:400 15px/22px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#566074}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font:600 13px/16px 'Plus Jakarta Sans',system-ui,sans-serif;white-space:nowrap;flex:none;box-sizing:border-box}
+.pill .i{width:14px;height:14px;stroke-width:2.25}
+.sp{background:#ECEEF2;color:#4A5366}.ss{background:#E6EEFB;color:#1F5FBF}.sr{background:#FCEFD3;color:#8A5200}.sd{background:#E1F4EA;color:#0B6B42}.so{background:#FCE6E3;color:#B3261E}
+.sz{background:#fff;border:1.5px solid #8A93A5;color:#4A5366}.su{background:#fff;border:1px solid #CBD0D9;color:#566074}.sx{background:#ECEEF2;color:#566074}
+.av{width:40px;height:40px;border-radius:50%;background:#E8EAFB;color:#232E9B;display:flex;align-items:center;justify-content:center;font:700 14px/16px 'Plus Jakarta Sans',system-ui,sans-serif;flex:none}
+.lab{font:600 12px/16px 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.04em;color:#566074;margin:0 0 6px}
+.field{height:48px;border:1.5px solid #8A93A5;border-radius:12px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box;font:500 15px/22px 'Plus Jakarta Sans',system-ui,sans-serif;color:#121826}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:12px;font:600 15px/20px 'Plus Jakarta Sans',system-ui,sans-serif;border:1.5px solid transparent;white-space:nowrap;box-sizing:border-box}
+.bp{background:#3340C9;color:#fff}.bo{background:#fff;color:#3340C9;border-color:#3340C9}.bg{background:transparent;color:#3340C9}.bd{background:#fff;color:#B3261E;border-color:#E3B3AE}.bs{height:40px;padding:0 16px;font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;font:600 13px/16px 'Plus Jakarta Sans',system-ui,sans-serif;border:1px solid #CBD0D9;background:#fff;color:#121826;white-space:nowrap;flex:none}
+.chip.on{background:#E8EAFB;border-color:#3340C9;color:#232E9B}
+.card{flex:none;background:#fff;border:1px solid #E3E6EB;border-radius:16px;box-sizing:border-box;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:72px;box-sizing:border-box}
+.row+.row{border-top:1px solid #E3E6EB}
+.amt{margin:0;font:700 15px/22px 'Plus Jakarta Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#121826}
+.sec{font:600 17px/24px 'Plus Jakarta Sans',system-ui,sans-serif;margin:0;color:#121826}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;font:600 11px/14px 'Plus Jakarta Sans',system-ui,sans-serif;color:#566074;position:relative}
+.top{background:#fff;border-bottom:1px solid #E3E6EB;padding:8px 8px;display:flex;align-items:center;gap:4px;min-height:60px;box-sizing:border-box}
+.ib{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#121826;flex:none}
+.ro{display:flex;justify-content:space-between;gap:12px;padding:10px 0}
+.ro+.ro{border-top:1px solid #E3E6EB}
+.sw{width:48px;height:28px;border-radius:999px;position:relative;flex:none}
+.sw i{position:absolute;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.col{display:flex;flex-direction:column}
+.grp{flex:none;display:flex;justify-content:space-between;align-items:center;padding:14px 4px 6px;font:600 13px/18px 'Plus Jakarta Sans',system-ui,sans-serif;color:#566074}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.tile{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.th{font:600 12px/16px 'Plus Jakarta Sans',system-ui,sans-serif;color:#566074;text-align:left;padding:0 16px;height:44px}
+.td{font:500 14px/20px 'Plus Jakarta Sans',system-ui,sans-serif;color:#121826;padding:0 16px;height:52px;border-top:1px solid #E3E6EB;white-space:nowrap}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18.5 14.4c1.8.9 3 2.7 3 5.6"/></symbol><symbol id="i-rupee" viewBox="0 0 24 24"><path d="M7 5h11M7 9.5h11M7 5c6 0 7.5 2 7.5 4.5S13 14 7 14l7.5 6"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v4l3 2"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 17H2z"/><path d="M12 10v4M12 17v.01"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M3 17l5-5 4 4 3-3 6 5"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol></defs></svg>
+<div style="width:390px;height:900px;box-sizing:border-box;background:#F5F6F8;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#121826;overflow:hidden;display:flex;flex-direction:column"><div style="background:#fff;border-bottom:1px solid #E3E6EB;padding:12px 16px;flex:none"><h1 class="h1">Settings</h1></div><div style="flex:1;min-height:0;padding:0 16px 12px;overflow:hidden;display:flex;flex-direction:column"><p class="m" style="font-weight:600;padding:16px 4px 6px">Connection</p><div class="card"><div class="row" style="min-height:72px"><div class="tile" style="background:#E1F4EA;color:#0B6B42"><svg class="i" style=""><use href="#i-phone"/></svg></div><div style="flex:1;min-width:0"><p class="b">WhatsApp</p><p class="m">Checked 2 min ago</p></div><span class="pill sd"><svg class="i"><use href="#i-check"/></svg>Connected</span><svg class="i" style="color:#8A93A5"><use href="#i-chev"/></svg></div></div><p class="m" style="font-weight:600;padding:16px 4px 6px">Reminders</p><div class="card"><div class="row" style="min-height:56px"><div style="flex:1;min-width:0"><p class="b" style="font-weight:500">Reminder days</p></div><span class="m" style="text-align:right">1 before, due, 2, 4 after</span><svg class="i" style="color:#8A93A5"><use href="#i-chev"/></svg></div><div class="row" style="min-height:56px"><div style="flex:1;min-width:0"><p class="b" style="font-weight:500">Sending hours</p></div><span class="m" style="text-align:right">9:00 am to 8:00 pm</span><svg class="i" style="color:#8A93A5"><use href="#i-chev"/></svg></div><div class="row" style="min-height:56px"><div style="flex:1;min-width:0"><p class="b" style="font-weight:500">Grace period</p></div><span class="m" style="text-align:right">3 days</span><svg class="i" style="color:#8A93A5"><use href="#i-chev"/></svg></div></div><p class="m" style="font-weight:600;padding:16px 4px 6px">Messages</p><div class="card"><div class="row" style="min-height:56px"><div style="flex:1;min-width:0"><p class="b" style="font-weight:500">Message texts</p></div><svg class="i" style="color:#8A93A5"><use href="#i-chev"/></svg></div></div><p class="m" style="font-weight:600;padding:16px 4px 6px">Plan</p><div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><p class="b">Standard</p><p class="m"><b style="color:#121826;font-variant-numeric:tabular-nums">148 of 200</b> tenants</p></div><div style="height:8px;border-radius:99px;background:#ECEEF2;overflow:hidden"><div style="width:74%;height:100%;background:#3340C9"></div></div></div><p class="m" style="font-weight:600;padding:16px 4px 6px">Account</p><div class="card"><div class="row" style="min-height:56px"><div style="flex:1;min-width:0"><p class="b" style="font-weight:500">Email</p></div><span class="m" style="text-align:right">owner@shantipg.in</span></div></div><div class="btn bo" style="margin-top:12px">Sign out</div></div><div style="background:#fff;border-top:1px solid #E3E6EB;display:flex;padding:0 8px 8px;flex:none"><div class="tab"><svg class="i"><use href="#i-home"/></svg>Overview</div><div class="tab"><svg class="i"><use href="#i-users"/></svg>Tenants</div><div class="tab"><svg class="i"><use href="#i-rupee"/></svg>Payments<span style="position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:99px;background:#B3261E;color:#fff;font:700 11px/18px 'Plus Jakarta Sans',system-ui,sans-serif;text-align:center">5</span></div><div class="tab"><svg class="i"><use href="#i-history"/></svg>History</div><div class="tab" style="color:#3340C9"><svg class="i"><use href="#i-sliders"/></svg>Settings</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
