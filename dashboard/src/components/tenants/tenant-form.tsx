@@ -172,10 +172,10 @@ export function TenantForm({
       ) : null}
 
       <div className="sticky bottom-0 -mx-4 mt-auto flex flex-col gap-2 border-t bg-card px-4 pt-3 pb-4 md:-mx-6 md:px-6">
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" loading={pending}>
           {pending ? "Saving" : mode === "create" ? "Save tenant" : "Save changes"}
         </Button>
-        <Button variant="ghost" className="h-11" render={<Link href={tenantId ? `/tenants/${tenantId}` : "/tenants"} />} nativeButton={false}>
+        <Button variant="ghost" render={<Link href={tenantId ? `/tenants/${tenantId}` : "/tenants"} />} nativeButton={false}>
           Cancel
         </Button>
       </div>

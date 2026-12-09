@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getWorkspaceContext } from "@/lib/workspace";
 
@@ -5,6 +7,9 @@ export const paymentsPageSize = 30;
 
 export type PaymentQueueRow = {
   key: string;
+  tenantId: string;
+  rentDueId: string;
+  dueDate: string;
   tenantName: string;
   amountMinor: number;
   line: string;
@@ -12,7 +17,7 @@ export type PaymentQueueRow = {
   href: string;
 };
 
-export async function countNotVerified() {
+export const countNotVerified = cache(async () => {
   const context = await getWorkspaceContext();
   const supabase = await createSupabaseServerClient();
   const { count } = await supabase
@@ -22,14 +27,14 @@ export async function countNotVerified() {
     .eq("active", true)
     .eq("display_label", "not_verified");
   return count ?? 0;
-}
+});
 
 export async function loadNotVerified(limit: number) {
   const context = await getWorkspaceContext();
   const supabase = await createSupabaseServerClient();
   const { data: tenants, error } = await supabase
     .from("tenant_list_v")
-    .select("tenant_id, full_name, rent_due_id, rent_due_amount_minor")
+    .select("tenant_id, full_name, rent_due_id, rent_due_amount_minor, due_date")
     .eq("workspace_id", context!.workspace!.id)
     .eq("active", true)
     .eq("display_label", "not_verified")
@@ -54,6 +59,9 @@ export async function loadNotVerified(limit: number) {
     const latestFailure = (failures ?? []).find((failure) => failure.rent_due_id === tenant.rent_due_id);
     return {
       key: tenant.rent_due_id ?? tenant.tenant_id ?? "",
+      tenantId: tenant.tenant_id ?? "",
+      rentDueId: tenant.rent_due_id ?? "",
+      dueDate: tenant.due_date ?? "",
       tenantName: tenant.full_name ?? "",
       amountMinor: tenant.rent_due_amount_minor ?? 0,
       line: latestFailure?.review_reason || "No reason recorded",
@@ -99,6 +107,9 @@ export async function loadAllScreenshots(limit: number) {
     }
     return {
       key: submission.id,
+      tenantId: submission.tenant_id,
+      rentDueId: submission.rent_due_id ?? "",
+      dueDate: "",
       tenantName: tenant?.full_name ?? "",
       amountMinor: rentDue?.amount_minor ?? 0,
       line,

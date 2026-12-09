@@ -15,7 +15,7 @@ export default async function WhatsappConnectionPage() {
 
   return (
     <>
-      <FlowTopBar title="WhatsApp messages" backHref="/settings" />
+      <FlowTopBar title="WhatsApp" backHref="/settings" />
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 p-4 md:p-6">
         {overview ? (
           <>

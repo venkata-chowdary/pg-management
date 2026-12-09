@@ -36,7 +36,7 @@ export function AppSidebar({ notVerifiedCount = 0 }: { notVerifiedCount?: number
                   <SidebarMenuButton
                     isActive={active}
                     render={<Link href={item.href} aria-current={active ? "page" : undefined} />}
-                    className="group/nav relative h-11 gap-3 rounded-xl px-3.5 text-[15px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-active:bg-accent data-active:font-semibold data-active:text-accent-foreground data-active:before:absolute data-active:before:top-2.5 data-active:before:bottom-2.5 data-active:before:left-0 data-active:before:w-[3px] data-active:before:rounded-r-full data-active:before:bg-primary"
+                    className="group/nav relative h-11 gap-3 rounded-xl px-3.5 text-[15px] font-medium text-muted-foreground hover-control hover:text-foreground data-active:bg-accent data-active:font-semibold data-active:text-accent-foreground data-active:before:absolute data-active:before:top-2.5 data-active:before:bottom-2.5 data-active:before:left-0 data-active:before:w-[3px] data-active:before:rounded-r-full data-active:before:bg-primary"
                   >
                     <item.icon strokeWidth={1.75} className="size-5 transition-colors group-data-active/nav:text-primary" />
                     <span>{item.label}</span>

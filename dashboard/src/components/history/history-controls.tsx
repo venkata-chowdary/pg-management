@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { ReactNode, useEffect, useState, useTransition } from "react";
 import { CalendarIcon, CheckIcon, ChevronDownIcon, SearchIcon, XIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, chipVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { HistoryRowsSkeleton } from "@/components/history/history-rows";
@@ -73,7 +73,7 @@ export function HistoryControls({
   const monthPicker = (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="outline" size="lg" aria-label={`Month: ${monthLabel(query.month)}`} className="w-full justify-start border-input text-foreground min-[1120px]:w-auto" />}
+        render={<Button variant="outline" size="lg" aria-label={`Month: ${monthLabel(query.month)}`} className="w-full justify-start min-[1120px]:w-auto" />}
       >
         <CalendarIcon />
         {monthLabel(query.month)}
@@ -105,7 +105,7 @@ export function HistoryControls({
           aria-label="Search tenant"
           aria-expanded={searchOpen}
           onClick={() => setSearchOpen((open) => !open)}
-          className="size-11 shrink-0 border-input text-foreground"
+          className="size-11 shrink-0"
         >
           <SearchIcon />
         </Button>
@@ -120,7 +120,7 @@ export function HistoryControls({
             onChange={(event) => setSearchText(event.target.value)}
             placeholder="Search tenant"
             aria-label="Search tenant"
-            className="h-12 rounded-2xl bg-card px-11 [&::-webkit-search-cancel-button]:hidden"
+            className="h-12 rounded-2xl border-border bg-card px-11 hover:border-primary/40 [&::-webkit-search-cancel-button]:hidden"
           />
           {searchText ? (
             <button
@@ -141,7 +141,7 @@ export function HistoryControls({
           <button
             type="button"
             onClick={() => show({ tenantId: "" })}
-            className="inline-flex h-9 w-fit items-center gap-1.5 rounded-full border border-primary bg-accent px-3.5 text-[13px] font-semibold text-accent-foreground outline-none focus-visible:ring-3 focus-visible:ring-accent"
+            className={`${chipVariants({ selected: true })} w-fit`}
           >
             {tenantName || "One tenant"}
             <XIcon className="size-3.5" />
@@ -158,9 +158,7 @@ export function HistoryControls({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => show({ filter: chip.key as HistoryFilter })}
-                className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] leading-4 font-semibold tabular-nums outline-none after:absolute after:inset-x-0 after:-inset-y-1 focus-visible:ring-3 focus-visible:ring-accent ${
-                  selected ? "border-primary bg-accent text-accent-foreground" : "border-border bg-card text-foreground"
-                }`}
+                className={chipVariants({ selected })}
               >
                 {selected ? <CheckIcon className="size-3.5" strokeWidth={2.25} /> : null}
                 {chip.label} {totals[chip.countKey]}

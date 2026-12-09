@@ -51,6 +51,7 @@ export function NotificationsBell({ workspaceId, unreadCount }: { workspaceId: s
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [rents, setRents] = useState<Record<string, { amount: number; daysLate: number }>>({});
   const [reloadKey, setReloadKey] = useState(0);
+  const [markingAll, setMarkingAll] = useState(false);
 
   useEffect(() => {
     if (!open) {
@@ -119,6 +120,7 @@ export function NotificationsBell({ workspaceId, unreadCount }: { workspaceId: s
   }
 
   async function markAllRead() {
+    setMarkingAll(true);
     const supabase = createSupabaseBrowserClient();
     setItems((current) => current.map((entry) => ({ ...entry, read_at: entry.read_at ?? new Date().toISOString() })));
     const previousItems = items;
@@ -128,6 +130,7 @@ export function NotificationsBell({ workspaceId, unreadCount }: { workspaceId: s
       toast.error("Could not mark all as read. Try again.");
     }
     router.refresh();
+    setMarkingAll(false);
   }
 
   const today = getTodayIso();
@@ -143,7 +146,7 @@ export function NotificationsBell({ workspaceId, unreadCount }: { workspaceId: s
         type="button"
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
         onClick={openSheet}
-        className="relative flex size-11 items-center justify-center rounded-xl outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-accent"
+        className="relative flex size-11 items-center justify-center rounded-xl outline-none hover-control focus-visible:ring-3 focus-visible:ring-accent"
       >
         <BellIcon className="size-[22px]" strokeWidth={1.75} />
         {unreadCount > 0 ? (
@@ -163,7 +166,7 @@ export function NotificationsBell({ workspaceId, unreadCount }: { workspaceId: s
           <div className="flex items-center gap-3 px-4 pt-4 pb-3">
             <SheetTitle className="min-w-0 flex-1 text-[17px] leading-6 font-semibold">Notifications</SheetTitle>
             {hasUnread ? (
-              <Button variant="ghost" size="sm" onClick={markAllRead}>
+              <Button variant="ghost" loading={markingAll} onClick={markAllRead}>
                 Mark all read
               </Button>
             ) : null}
@@ -208,7 +211,7 @@ export function NotificationsBell({ workspaceId, unreadCount }: { workspaceId: s
               groups.map((group) => (
                 <section key={group.title} className="px-4 pb-3">
                   <h3 className="px-1 pt-2 pb-1.5 text-[13px] leading-[18px] font-semibold text-muted-foreground">{group.title}</h3>
-                  <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+                  <div className="stagger divide-y overflow-hidden rounded-2xl border bg-card">
                   {group.items.map((item) => {
                     const tile = kindTiles[item.kind] ?? kindTiles.workflow_failure;
                     const rent = item.related_rent_due_id ? rents[item.related_rent_due_id] : undefined;
@@ -222,7 +225,7 @@ export function NotificationsBell({ workspaceId, unreadCount }: { workspaceId: s
                         key={item.id}
                         type="button"
                         onClick={() => openNotification(item)}
-                        className="flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left outline-none hover:bg-accent/40 focus-visible:bg-accent"
+                        className="flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left outline-none hover-row"
                       >
                         <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tile.tile}`}>
                           <tile.icon className="size-[22px]" strokeWidth={1.75} />

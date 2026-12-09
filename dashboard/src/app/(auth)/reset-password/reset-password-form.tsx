@@ -39,7 +39,7 @@ export function ResetPasswordForm() {
         <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" aria-invalid={Boolean(state.confirmError)} required />
         {state.confirmError ? <p className="text-[13px] leading-[18px] text-destructive">{state.confirmError}</p> : null}
       </div>
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" size="lg" loading={pending}>
         {pending ? "Saving" : "Save password"}
       </Button>
     </form>

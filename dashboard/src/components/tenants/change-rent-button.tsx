@@ -41,7 +41,7 @@ export function ChangeRentButton({
 
   return (
     <>
-      <Button variant="outline" className="h-11" onClick={() => setOpen(true)}>
+      <Button variant="outline" onClick={() => setOpen(true)}>
         <PencilIcon />
         Change rent
       </Button>
@@ -97,10 +97,10 @@ export function ChangeRentButton({
             <AlertTriangleIcon className="mt-px size-[22px] shrink-0" strokeWidth={1.75} />
             <p className="text-[13px] leading-[18px]">Past rent dues keep their old amount.</p>
           </div>
-          <Button type="submit" size="lg" disabled={pending}>
+          <Button type="submit" size="lg" loading={pending}>
             {pending ? "Saving" : "Save new rent"}
           </Button>
-          <Button type="button" variant="ghost" className="h-11" onClick={() => setOpen(false)}>
+          <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
             Cancel
           </Button>
         </form>

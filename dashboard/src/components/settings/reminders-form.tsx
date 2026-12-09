@@ -191,7 +191,7 @@ export function RemindersForm({
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-card p-4 min-[1120px]:left-[var(--sidebar-width)]">
-        <Button size="lg" className="mx-auto flex w-full max-w-xl" disabled={saving || !dirty || hasError} onClick={save}>
+        <Button size="lg" className="mx-auto flex w-full max-w-xl" loading={saving} disabled={!dirty || hasError} onClick={save}>
           {saving ? "Saving" : "Save changes"}
         </Button>
       </div>

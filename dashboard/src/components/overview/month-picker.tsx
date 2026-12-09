@@ -21,8 +21,7 @@ export function MonthPicker({ month }: { month: string }) {
             variant="outline"
             size="lg"
             aria-label={`Month: ${monthLabel(month)}`}
-            disabled={isNavigating}
-            className="border-input text-foreground"
+            loading={isNavigating}
           />
         }
       >

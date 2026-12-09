@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ImageIcon, TriangleAlertIcon } from "lucide-react";
 
 import { PaymentListRow } from "@/components/payments/payment-row";
-import { Button } from "@/components/ui/button";
+import { Button, chipVariants } from "@/components/ui/button";
 import { loadAllScreenshots, loadNotVerified, paymentsPageSize } from "@/lib/payments";
 
 export default async function PaymentsPage({ searchParams }: PageProps<"/payments">) {
@@ -33,9 +33,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
             key={item.key}
             href={item.href}
             aria-current={tab === item.key ? "page" : undefined}
-            className={`rounded-full px-4 py-2 text-sm font-semibold ${
-              tab === item.key ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-            }`}
+            className={chipVariants({ selected: tab === item.key })}
           >
             {item.label}
           </Link>
@@ -59,9 +57,9 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
           </p>
         </div>
       ) : (
-        <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+        <div className="stagger divide-y overflow-hidden rounded-2xl border bg-card">
           {rows.map((payment) => (
-            <PaymentListRow key={payment.key} payment={payment} />
+            <PaymentListRow key={payment.key} payment={payment} showAction={tab === "not_verified"} />
           ))}
         </div>
       )}

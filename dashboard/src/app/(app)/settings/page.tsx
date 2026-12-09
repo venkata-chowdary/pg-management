@@ -4,6 +4,7 @@ import { ChevronRightIcon, PhoneIcon } from "lucide-react";
 import { signOutAction } from "@/app/(auth)/actions";
 import { ConnectionPill } from "@/components/settings/connection-pill";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { getSettingsOverview } from "@/lib/settings";
@@ -23,7 +24,7 @@ function SettingsRow({ href, label, value }: { href?: string; label: string; val
   );
   const className = "flex min-h-14 items-center gap-3 px-4";
   return href ? (
-    <Link href={href} className={`${className} outline-none hover:bg-accent focus-visible:bg-accent`}>
+    <Link href={href} className={`${className} outline-none hover-row`}>
       {content}
     </Link>
   ) : (
@@ -56,7 +57,7 @@ export default async function SettingsPage() {
       <Card className="divide-y p-0">
         <Link
           href="/settings/whatsapp"
-          className="flex min-h-[72px] items-center gap-3 px-4 outline-none hover:bg-accent focus-visible:bg-accent"
+          className="flex min-h-[72px] items-center gap-3 px-4 outline-none hover-row"
         >
           <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
             <PhoneIcon className="size-5" strokeWidth={1.75} />
@@ -120,9 +121,9 @@ export default async function SettingsPage() {
         <SettingsRow label="Email" value={overview.owner_email} />
       </Card>
       <form action={signOutAction} className="mt-3">
-        <Button type="submit" variant="outline" size="lg" className="w-full">
+        <SubmitButton variant="outline" size="lg" className="w-full">
           Sign out
-        </Button>
+        </SubmitButton>
       </form>
     </div>
   );

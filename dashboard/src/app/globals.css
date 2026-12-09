@@ -111,3 +111,129 @@ body { font-family: var(--font-jakarta), system-ui, sans-serif; font-variant-num
     @apply bg-background text-foreground;
   }
 }
+
+/* Clickable things show a pointer; disabled ones show not-allowed. Tailwind v4 resets buttons to the default arrow. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="menuitem"],
+  [role="menuitemradio"],
+  [role="menuitemcheckbox"],
+  [role="option"],
+  [role="switch"],
+  [role="checkbox"],
+  summary,
+  label[for],
+  select:not(:disabled),
+  input:is([type="checkbox"], [type="radio"], [type="date"], [type="submit"]):not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+  button[aria-busy="true"] {
+    cursor: progress;
+  }
+  input[type="search"], input[type="text"], input[type="tel"], input[type="email"], input[type="password"], input[type="number"], textarea {
+    cursor: text;
+  }
+}
+
+/* Motion tokens. One speed per job, one easing curve. */
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-chart: 600ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes enter-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes pop {
+  0% { transform: scale(0.5); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* Page content fades up once when a page opens. */
+@utility animate-enter {
+  animation: enter-up var(--motion-base) var(--ease-out) backwards;
+}
+
+/* Children of a list fade up one after another. Only the first 8 are delayed. */
+@utility stagger {
+  & > * {
+    animation: enter-up var(--motion-base) var(--ease-out) backwards;
+  }
+  & > :nth-child(2) { animation-delay: 30ms; }
+  & > :nth-child(3) { animation-delay: 60ms; }
+  & > :nth-child(4) { animation-delay: 90ms; }
+  & > :nth-child(5) { animation-delay: 120ms; }
+  & > :nth-child(6) { animation-delay: 150ms; }
+  & > :nth-child(7) { animation-delay: 180ms; }
+  & > :nth-child(n + 8) { animation-delay: 210ms; }
+}
+
+@utility grow-x {
+  transform-origin: left;
+  animation: grow-x var(--motion-chart) var(--ease-out) backwards;
+}
+@utility grow-y {
+  transform-origin: bottom;
+  animation: grow-y var(--motion-chart) var(--ease-out) backwards;
+}
+@utility animate-pop {
+  animation: pop 320ms var(--ease-out) backwards;
+}
+
+/* Hover rule. Surfaces (rows, tiles, cards): faint blue. Controls (icon buttons, nav, menu items): pale blue. */
+@utility hover-row {
+  transition: background-color var(--motion-fast) var(--ease-out);
+  @media (hover: hover) {
+    &:hover { background-color: color-mix(in oklch, var(--accent) 40%, transparent); }
+  }
+  &:active { background-color: color-mix(in oklch, var(--accent) 80%, transparent); }
+  &:focus-visible { background-color: var(--accent); }
+}
+@utility hover-control {
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+  @media (hover: hover) {
+    &:hover { background-color: var(--accent); }
+  }
+  &:active { background-color: color-mix(in oklch, var(--accent), var(--primary) 12%); }
+}
+
+@utility skeleton-shimmer {
+  background-image: linear-gradient(90deg, var(--border) 0%, color-mix(in oklch, var(--border), white 55%) 50%, var(--border) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

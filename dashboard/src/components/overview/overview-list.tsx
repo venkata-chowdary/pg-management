@@ -3,6 +3,9 @@ import { ChevronRightIcon } from "lucide-react";
 import { ReactNode } from "react";
 
 import { RentStatusBadge } from "@/components/tenants/tenant-row";
+import { CollectionTrendSkeleton } from "@/components/overview/collection-trend";
+import { OccupancyCardSkeleton } from "@/components/overview/occupancy-card";
+import { RentStatusBarSkeleton } from "@/components/overview/rent-status-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatInitials } from "@/lib/format";
 
@@ -29,7 +32,7 @@ export function OverviewSection({
           <ChevronRightIcon className="size-4" />
         </Link>
       </div>
-      <div className="divide-y overflow-hidden rounded-2xl border bg-card">{children}</div>
+      <div className="stagger divide-y overflow-hidden rounded-2xl border bg-card">{children}</div>
     </section>
   );
 }
@@ -46,13 +49,13 @@ export function OverviewRow({
   href: string;
 }) {
   return (
-    <Link href={href} className="flex min-h-[68px] items-center gap-3 px-4 py-3 outline-none hover:bg-accent/40 focus-visible:bg-accent">
+    <Link href={href} className="flex min-h-[68px] items-center gap-3 px-4 py-3 outline-none hover-row">
       <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground">
         {formatInitials(name)}
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] leading-[22px] font-semibold">{name}</p>
-        <p className="flex items-center gap-x-2 truncate text-[13px] leading-[18px] text-muted-foreground tabular-nums">{support}</p>
+        <p className="flex flex-wrap items-center gap-x-2 text-[13px] leading-[18px] text-muted-foreground tabular-nums">{support}</p>
       </div>
       <RentStatusBadge label={badge} />
     </Link>
@@ -64,10 +67,18 @@ export function OverviewSkeleton() {
     <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading overview">
       <div className="grid grid-cols-2 gap-3 min-[1120px]:grid-cols-4">
         {Array.from({ length: 4 }, (item, index) => (
-          <Skeleton key={index} className="h-[84px] rounded-2xl" />
+          <div key={index} className="flex min-h-[88px] flex-col gap-1.5 rounded-2xl border bg-card p-4">
+            <Skeleton className="h-[18px] w-20" />
+            <Skeleton className="h-7 w-28" />
+            <Skeleton className="h-[18px] w-24" />
+          </div>
         ))}
       </div>
-      <Skeleton className="h-[88px] rounded-2xl" />
+      <RentStatusBarSkeleton />
+      <div className="grid grid-cols-1 items-stretch gap-6 min-[1120px]:grid-cols-2">
+        <CollectionTrendSkeleton />
+        <OccupancyCardSkeleton />
+      </div>
       <div className="grid gap-6 min-[1120px]:grid-cols-2">
         {Array.from({ length: 2 }, (item, index) => (
           <div key={index} className="flex flex-col gap-2">

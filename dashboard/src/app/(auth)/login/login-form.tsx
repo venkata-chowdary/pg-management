@@ -57,7 +57,7 @@ export function SignInForm() {
           Forgot password?
         </Link>
       </div>
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" size="lg" loading={pending}>
         {pending ? "Signing in" : "Sign in"}
       </Button>
     </form>

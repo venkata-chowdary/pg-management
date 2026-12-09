@@ -8,7 +8,7 @@ export function FlowTopBar({ title, backHref, children }: { title: string; backH
       <Link
         href={backHref}
         aria-label="Back"
-        className="flex size-11 items-center justify-center rounded-xl outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-accent"
+        className="flex size-11 items-center justify-center rounded-xl outline-none hover-control focus-visible:ring-3 focus-visible:ring-accent"
       >
         <ChevronLeftIcon className="size-[22px]" strokeWidth={1.75} />
       </Link>

@@ -27,7 +27,7 @@ export function TenantListRow({ tenant }: { tenant: TenantRow }) {
   return (
     <Link
       href={`/tenants/${tenant.tenant_id}`}
-      className="flex min-h-[68px] items-center gap-3 px-4 py-3 outline-none hover:bg-accent/40 focus-visible:bg-accent"
+      className="flex min-h-[68px] items-center gap-3 px-4 py-3 outline-none hover-row"
     >
       <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground">
         {formatInitials(tenant.full_name ?? "")}

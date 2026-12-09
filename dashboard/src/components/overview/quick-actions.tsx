@@ -17,7 +17,7 @@ export function QuickActions() {
           <Link
             key={action.label}
             href={action.href}
-            className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl border bg-card p-3 text-center text-[13px] leading-[18px] font-semibold outline-none hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-accent"
+            className="flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl border bg-card p-3 text-center text-[13px] leading-[18px] font-semibold outline-none hover-row focus-visible:ring-3 focus-visible:ring-accent"
           >
             <action.Icon className="size-5 text-primary" strokeWidth={2} />
             {action.label}

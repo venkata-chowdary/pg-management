@@ -22,7 +22,7 @@ export function formatClock(time: string) {
 }
 
 export function describeLastCheck(lastCheckedAt: string | null) {
-  if (!lastCheckedAt) return "Not checked yet";
+  if (!lastCheckedAt) return "Waiting for the first daily check";
   const minutes = Math.floor((Date.now() - new Date(lastCheckedAt).getTime()) / 60000);
   if (minutes < 1) return "Checked just now";
   if (minutes < 60) return `Checked ${minutes} min ago`;

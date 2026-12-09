@@ -7,7 +7,7 @@ import { AlertTriangleIcon, CalendarIcon, CheckIcon, ClockIcon, EyeIcon, PlusIco
 
 import { loadMoreTenantsAction } from "@/app/tenant-actions";
 import { TenantListRow, TenantRowsSkeleton } from "@/components/tenants/tenant-row";
-import { Button } from "@/components/ui/button";
+import { Button, chipVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { parseRentStatus, rentStatuses } from "@/lib/rent-status";
 import { TenantFilter, tenantFilters, tenantPageSize, TenantRow } from "@/lib/tenant-filters";
@@ -163,7 +163,7 @@ export function TenantsView({
                 onChange={(event) => setSearchText(event.target.value)}
                 placeholder="Search name or phone"
                 aria-label="Search name or phone"
-                className="h-12 rounded-2xl bg-card px-11 [&::-webkit-search-cancel-button]:hidden"
+                className="h-12 rounded-2xl border-border bg-card px-11 hover:border-primary/40 [&::-webkit-search-cancel-button]:hidden"
               />
               {searchText ? (
                 <button
@@ -186,9 +186,7 @@ export function TenantsView({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => showFilter(chip.key, searchText.trim())}
-                    className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] leading-4 font-semibold tabular-nums outline-none after:absolute after:inset-x-0 after:-inset-y-1 focus-visible:ring-3 focus-visible:ring-accent ${
-                      selected ? "border-primary bg-accent text-accent-foreground" : "border-border bg-card text-foreground"
-                    }`}
+                    className={chipVariants({ selected })}
                   >
                     {selected ? <CheckIcon className="size-3.5" strokeWidth={2.25} /> : null}
                     {chip.label} {counts[chip.key === "all" ? "all_active" : chip.key]}
@@ -225,7 +223,7 @@ export function TenantsView({
                         </h3>
                         <span className="text-[13px] text-muted-foreground tabular-nums">{groupCounts[group.label] ?? group.tenants.length}</span>
                       </div>
-                      <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+                      <div className="stagger divide-y overflow-hidden rounded-2xl border bg-card">
                         {group.tenants.map((tenant) => (
                           <TenantListRow key={tenant.tenant_id} tenant={tenant} />
                         ))}
@@ -235,7 +233,7 @@ export function TenantsView({
                 })}
                 {loadError ? <p className="text-sm text-destructive">{loadError}</p> : null}
                 {rows.length < totalMatching ? (
-                  <Button variant="outline" size="lg" onClick={loadMore} disabled={isLoadingMore}>
+                  <Button variant="outline" size="lg" onClick={loadMore} loading={isLoadingMore}>
                     {isLoadingMore ? "Loading" : `Load ${Math.min(tenantPageSize, totalMatching - rows.length)} more`}
                   </Button>
                 ) : null}

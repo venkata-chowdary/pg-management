@@ -65,10 +65,10 @@ export function MarkInactiveButton({
             {state.fieldErrors.move_out_date ? <p className="text-[13px] leading-[18px] text-destructive">{state.fieldErrors.move_out_date}</p> : null}
           </div>
           <p className="text-[15px] leading-[22px] text-muted-foreground">Reminders and future rent stop. History stays.</p>
-          <Button type="submit" size="lg" className="bg-destructive text-primary-foreground hover:bg-destructive/90" disabled={pending}>
+          <Button type="submit" size="lg" variant="danger" loading={pending}>
             {pending ? "Saving" : "Mark inactive"}
           </Button>
-          <Button type="button" variant="ghost" className="h-11" onClick={() => setOpen(false)}>
+          <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
             Go back
           </Button>
         </form>

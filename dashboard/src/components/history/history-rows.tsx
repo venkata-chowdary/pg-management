@@ -42,24 +42,24 @@ export function HistoryRows({ rows, hasMore }: { rows: HistoryRow[]; hasMore: bo
                   </span>
                 )}
               </div>
-              <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+              <div className="stagger divide-y overflow-hidden rounded-2xl border bg-card">
                 {group.rents.map((rent) => {
                   const daysLate = rent.display_label === "overdue" && rent.overdue_days ? rent.overdue_days : 0;
                   return (
                     <Link
                       key={rent.rent_due_id}
                       href={`/tenants/${rent.tenant_id}`}
-                      className="flex min-h-[68px] items-center gap-3 px-4 py-3 outline-none hover:bg-accent/40 focus-visible:bg-accent"
+                      className="flex min-h-[68px] items-center gap-3 px-4 py-3 outline-none hover-row"
                     >
                       <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-foreground">
                         {formatInitials(rent.tenant_name)}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[15px] leading-[22px] font-semibold">{rent.tenant_name}</p>
+                        <p className="line-clamp-2 text-[15px] leading-[22px] font-semibold">{rent.tenant_name}</p>
                         <p className="flex flex-wrap items-center gap-x-2 text-[13px] leading-[18px] text-muted-foreground">
                           <span className="tabular-nums">
                             {rent.display_label === "not_verified" && rent.reason
-                              ? `${rent.reason} · ${formatRupees(rent.amount_minor)} due`
+                              ? rent.reason
                               : `${formatRupees(rent.amount_minor)}${rent.paid_on ? ` · Paid ${formatShortDate(rent.paid_on)}` : ""}`}
                           </span>
                           {daysLate > 0 ? (
@@ -123,17 +123,63 @@ export function HistoryRows({ rows, hasMore }: { rows: HistoryRow[]; hasMore: bo
 
 export function HistoryRowsSkeleton() {
   return (
-    <div className="divide-y overflow-hidden rounded-2xl border bg-card" aria-busy="true" aria-label="Loading rent history">
-      {Array.from({ length: 6 }, (item, index) => (
-        <div key={index} className="flex min-h-[68px] items-center gap-3 px-4 py-3">
-          <Skeleton className="size-11 shrink-0 rounded-full" />
-          <div className="flex flex-1 flex-col gap-2">
-            <Skeleton className="h-3.5 w-1/2" />
-            <Skeleton className="h-3 w-1/3" />
-          </div>
-          <Skeleton className="h-6 w-20 rounded-full" />
-        </div>
-      ))}
+    <div aria-busy="true" aria-label="Loading rent history">
+      <div className="flex flex-col gap-4 min-[1120px]:hidden">
+        {[3, 2].map((rowCount, groupIndex) => (
+          <section key={groupIndex} className="flex flex-col gap-2">
+            <div className="flex min-h-8 items-center justify-between px-1">
+              <Skeleton className="h-[22px] w-24" />
+              <Skeleton className="h-[18px] w-12" />
+            </div>
+            <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+              {Array.from({ length: rowCount }, (row, rowIndex) => (
+                <div key={rowIndex} className="flex min-h-[68px] items-center gap-3 px-4 py-3">
+                  <Skeleton className="size-11 shrink-0 rounded-full" />
+                  <div className="flex flex-1 flex-col gap-1.5">
+                    <Skeleton className="h-[22px] w-1/2" />
+                    <Skeleton className="h-[18px] w-1/3" />
+                  </div>
+                  <Skeleton className="h-7 w-24 rounded-full" />
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <div className="hidden overflow-hidden rounded-2xl border bg-card min-[1120px]:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Tenant</TableHead>
+              <TableHead>Rental period</TableHead>
+              <TableHead>Due date</TableHead>
+              <TableHead className="text-right">Amount</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Paid on</TableHead>
+              <TableHead>Source</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {Array.from({ length: 8 }, (row, rowIndex) => (
+              <TableRow key={rowIndex} className="h-14 hover:bg-transparent">
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="size-9 shrink-0 rounded-full" />
+                    <Skeleton className="h-4 w-32" />
+                  </div>
+                </TableCell>
+                <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-14" /></TableCell>
+                <TableCell><Skeleton className="ml-auto h-4 w-16" /></TableCell>
+                <TableCell><Skeleton className="h-7 w-24 rounded-full" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-14" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

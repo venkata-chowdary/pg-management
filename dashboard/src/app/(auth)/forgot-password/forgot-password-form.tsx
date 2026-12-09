@@ -52,7 +52,7 @@ export function ForgotPasswordForm({ linkExpired }: { linkExpired: boolean }) {
           <MailIcon className="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-muted-foreground" />
         </div>
       </div>
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" size="lg" loading={pending}>
         {pending ? "Sending" : "Send reset link"}
       </Button>
       <Link href="/login" className={buttonVariants({ variant: "ghost", size: "lg" })}>

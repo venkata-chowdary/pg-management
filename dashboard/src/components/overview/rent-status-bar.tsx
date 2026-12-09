@@ -1,4 +1,5 @@
 import { formatRupeesCompact } from "@/lib/format";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type StatusSegment = {
   label: string;
@@ -30,7 +31,7 @@ export function RentStatusBar({
         {segments
           .filter((segment) => segment.amountMinor > 0)
           .map((segment) => (
-            <div key={segment.label} className={segment.color} style={{ width: `${(segment.amountMinor / totalMinor) * 100}%` }} />
+            <div key={segment.label} className={`${segment.color} grow-x`} style={{ width: `${(segment.amountMinor / totalMinor) * 100}%` }} />
           ))}
       </div>
 
@@ -52,6 +53,23 @@ export function RentStatusBar({
           Includes {formatRupeesCompact(notDueYetMinor)} from {notDueYetCount} {notDueYetCount === 1 ? "tenant" : "tenants"} whose rent is not due yet.
         </p>
       ) : null}
+    </section>
+  );
+}
+
+export function RentStatusBarSkeleton() {
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl border bg-card p-4" aria-busy="true" aria-label="Loading rent this month">
+      <div className="flex items-baseline justify-between gap-3">
+        <Skeleton className="h-[22px] w-36" />
+        <Skeleton className="h-[18px] w-24" />
+      </div>
+      <Skeleton className="h-3 w-full rounded-full" />
+      <div className="grid grid-cols-2 gap-x-4 gap-y-2 min-[1120px]:grid-cols-4">
+        {Array.from({ length: 4 }, (item, index) => (
+          <Skeleton key={index} className="h-[18px] w-3/4" />
+        ))}
+      </div>
     </section>
   );
 }
