@@ -27,22 +27,31 @@ export default async function TenantDetailPage({ params }: PageProps<"/tenants/[
   const { id } = await params;
   const supabase = await createSupabaseServerClient();
 
-  const { data: tenant } = await supabase.from("tenant_list_v").select("*").eq("tenant_id", id).maybeSingle();
-  if (!tenant || !tenant.workspace_id) {
-    notFound();
-  }
-
-  const [workspaceResult, termsResult, duesResult, activityResult] = await Promise.all([
-    supabase.from("workspaces").select("grace_days, reminder_offsets, send_window_start, send_window_end").eq("id", tenant.workspace_id).single(),
+  const [tenantResult, termsResult, duesResult, activityResult] = await Promise.all([
+    supabase.from("tenant_list_v").select("tenant_id, workspace_id, active, current_rent_minor, display_label, due_date, due_day, full_name, move_in_date, move_out_date, overdue_days, period_end, period_start, phone, reminders_paused, rent_due_amount_minor, rent_due_id, rent_due_status").eq("tenant_id", id).maybeSingle(),
     supabase.from("tenant_rent_terms").select("id, amount_minor, effective_from").eq("tenant_id", id).order("effective_from", { ascending: false }),
     supabase.from("rent_dues_v").select("id, due_date, amount_minor, display_label, overdue_days").eq("tenant_id", id).order("due_date", { ascending: false }).limit(12),
     supabase.from("audit_events").select("id, action, details, created_at").eq("entity_type", "tenant").eq("entity_id", id).order("created_at", { ascending: false }).limit(10),
   ]);
 
-  const workspace = workspaceResult.data;
+  const tenant = tenantResult.data;
+  if (!tenant || !tenant.workspace_id) {
+    notFound();
+  }
+
   const terms = termsResult.data ?? [];
   const dues = duesResult.data ?? [];
   const activity = activityResult.data ?? [];
+
+  const [workspaceResult, reasonResult, reminderResult] = await Promise.all([
+    supabase.from("workspaces").select("grace_days, reminder_offsets, send_window_start, send_window_end").eq("id", tenant.workspace_id).single(),
+    tenant.rent_due_id
+      ? supabase.from("payment_submissions").select("review_reason").eq("rent_due_id", tenant.rent_due_id).eq("status", "failed").order("created_at", { ascending: false }).limit(1).maybeSingle()
+      : null,
+    tenant.rent_due_id ? supabase.from("reminder_events").select("slot_key").eq("rent_due_id", tenant.rent_due_id).eq("status", "sent") : null,
+  ]);
+
+  const workspace = workspaceResult.data;
   if (!workspace) {
     notFound();
   }
@@ -55,16 +64,8 @@ export default async function TenantDetailPage({ params }: PageProps<"/tenants/[
   const unpaid = hasRentDue && tenant.rent_due_status !== "paid";
   const daysLate = tenant.active && tenant.overdue_days !== null && Number(tenant.overdue_days) > 0 ? Number(tenant.overdue_days) : 0;
 
-  let failureReason = "";
-  let sentSlots: string[] = [];
-  if (tenant.rent_due_id) {
-    const [reasonResult, reminderResult] = await Promise.all([
-      supabase.from("payment_submissions").select("review_reason").eq("rent_due_id", tenant.rent_due_id).eq("status", "failed").order("created_at", { ascending: false }).limit(1).maybeSingle(),
-      supabase.from("reminder_events").select("slot_key").eq("rent_due_id", tenant.rent_due_id).eq("status", "sent"),
-    ]);
-    failureReason = reasonResult.data?.review_reason ?? "";
-    sentSlots = (reminderResult.data ?? []).map((event) => event.slot_key);
-  }
+  const failureReason = reasonResult?.data?.review_reason ?? "";
+  const sentSlots = (reminderResult?.data ?? []).map((event) => event.slot_key);
 
   let nextReminderText = "";
   if (tenant.active && !tenant.reminders_paused && unpaid && tenant.due_date && tenant.move_in_date && tenant.due_date > tenant.move_in_date) {
@@ -97,7 +98,7 @@ export default async function TenantDetailPage({ params }: PageProps<"/tenants/[
     <>
       <FlowTopBar title="Tenant" backHref="/tenants">
         {tenant.active ? (
-          <Link href={`/tenants/${id}/edit`} className={`${buttonVariants({ variant: "ghost" })} h-11 gap-1.5 px-3`}>
+          <Link href={`/tenants/${id}/edit`} className={`${buttonVariants({ variant: "ghost" })} gap-1.5 px-3`}>
             <PencilIcon className="size-[18px]" strokeWidth={1.75} />
             Edit
           </Link>
