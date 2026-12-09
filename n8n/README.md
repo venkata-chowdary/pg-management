@@ -47,9 +47,9 @@ select private.set_sender_status('<new session id>', 'active'); -- resume
 
 A ban or lost session: pause, swap, resume. A PG that later wants its own number gets its own `platform_senders` row and `workspaces.sender_id` points to it. No code change.
 
-Not done: the intake webhook has no shared-secret check. Wapio sends its secret as `X-Webhook-Signature`, and the docs do not say how it is computed, so a wrong check would reject real messages. Unknown sessions are already refused inside the database. Add the check after replaying one real webhook.
+Webhook signature: Wapio's docs say `X-Webhook-Signature` is an HMAC-SHA256 (hex) of the JSON body, keyed by the webhook secret. "Pick Message" checks it only when the n8n environment variable `WAPIO_WEBHOOK_SECRET` is set, so nothing is rejected until you turn it on. To turn it on: set the same secret (16+ characters) in the Wapio session's webhook settings and as `WAPIO_WEBHOOK_SECRET` in n8n, restart n8n, and send one real message. The docs sign the re-serialized body, not the raw bytes, so if real messages get ignored after enabling, remove the variable and check `signature_bad` in the execution. If n8n blocks `require('crypto')` or `$env`, the check silently stays off.
 
-Unverified against the live account: the Wapio status endpoint used by the health check (`GET /api/status` with `x-session-id`) and the inbound event name (`messages-personal.received` in our workflow, `personal.message.received` in the docs).
+The health check's status call matches the Wapio docs (`GET /api/status`, session id header). Intake now accepts all three documented inbound event names. Live n8n now has the reminders and intake changes (updated 9 Dec 2026). The health check workflow is only in the repo: import `workflows/sender-health-check.json` in n8n.
 
 ## Send outcomes (inside the reminders workflow)
 
