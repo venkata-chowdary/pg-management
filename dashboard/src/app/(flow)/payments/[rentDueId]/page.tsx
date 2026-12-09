@@ -7,6 +7,7 @@ import { MarkAsPaidButton } from "@/components/payments/mark-as-paid-button";
 import { RentStatusBadge } from "@/components/tenants/tenant-row";
 import { formatInitials, formatLongDate, formatPeriodRange, formatRupees, formatShortDate, formatTime } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { getWorkspaceContext } from "@/lib/workspace";
 
 export default async function PaymentDetailPage({ params }: PageProps<"/payments/[rentDueId]">) {
   const { rentDueId } = await params;
@@ -21,7 +22,8 @@ export default async function PaymentDetailPage({ params }: PageProps<"/payments
     notFound();
   }
 
-  const [tenantResult, submissionResult, labelResult, confirmationResult, userResult] = await Promise.all([
+  const context = await getWorkspaceContext();
+  const [tenantResult, submissionResult, labelResult, confirmationResult] = await Promise.all([
     supabase.from("tenants").select("id, full_name").eq("id", rentDue.tenant_id).single(),
     supabase
       .from("payment_submissions")
@@ -32,7 +34,6 @@ export default async function PaymentDetailPage({ params }: PageProps<"/payments
       .maybeSingle(),
     supabase.from("rent_dues_v").select("display_label").eq("id", rentDueId).maybeSingle(),
     supabase.from("payment_confirmations").select("confirmed_at, confirmed_by, method").eq("rent_due_id", rentDueId).maybeSingle(),
-    supabase.auth.getUser(),
   ]);
 
   const tenantName = tenantResult.data?.full_name ?? "";
@@ -41,7 +42,7 @@ export default async function PaymentDetailPage({ params }: PageProps<"/payments
   const confirmation = confirmationResult.data;
   let confirmedLine = "";
   if (confirmation) {
-    const confirmer = confirmation.method === "screenshot_auto" ? "Screenshot check" : confirmation.confirmed_by === userResult.data.user?.id ? "You" : "Owner";
+    const confirmer = confirmation.method === "screenshot_auto" ? "Screenshot check" : confirmation.confirmed_by === context?.user.id ? "You" : "Owner";
     const isToday = formatShortDate(confirmation.confirmed_at) === formatShortDate(new Date());
     confirmedLine = `${confirmer}, ${isToday ? "today" : formatShortDate(confirmation.confirmed_at)} ${formatTime(confirmation.confirmed_at)}`;
   }
@@ -66,7 +67,7 @@ export default async function PaymentDetailPage({ params }: PageProps<"/payments
 
         <Link
           href={`/tenants/${rentDue.tenant_id}`}
-          className="flex items-center gap-3.5 rounded-2xl border bg-card p-4 outline-none hover:bg-accent/40 focus-visible:bg-accent"
+          className="flex items-center gap-3.5 rounded-2xl border bg-card p-4 outline-none hover-row"
         >
           <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-bold text-accent-foreground">
             {formatInitials(tenantName)}
@@ -103,7 +104,7 @@ export default async function PaymentDetailPage({ params }: PageProps<"/payments
         </section>
 
         {rentDue.status !== "paid" ? (
-          <MarkAsPaidButton rentDueId={rentDueId} tenantId={rentDue.tenant_id} tenantName={tenantName} amountText={formatRupees(rentDue.amount_minor)} />
+          <MarkAsPaidButton rentDueId={rentDueId} tenantId={rentDue.tenant_id} tenantName={tenantName} amountText={formatRupees(rentDue.amount_minor)} dueDateText={formatShortDate(rentDue.due_date)} />
         ) : null}
       </main>
     </>

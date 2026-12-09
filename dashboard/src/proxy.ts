@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { Database } from "@/lib/database.types";
 
-const signedOutPaths = ["/login", "/forgot-password", "/auth/confirm"];
+const signedOutPaths = ["/login", "/forgot-password", "/auth/confirm", "/design-check"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -25,9 +25,8 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const user = claimsData?.claims ?? null;
 
   const path = request.nextUrl.pathname;
   const isSignedOutPath = signedOutPaths.some((signedOutPath) => path === signedOutPath || path.startsWith(`${signedOutPath}/`));

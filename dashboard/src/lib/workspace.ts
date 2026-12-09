@@ -5,12 +5,12 @@ import { createSupabaseServerClient } from "@/lib/supabase-server";
 export const getWorkspaceContext = cache(async () => {
   const supabase = await createSupabaseServerClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const claims = claimsData?.claims;
+  if (!claims) {
     return null;
   }
+  const user = { id: claims.sub, email: claims.email };
 
   const { data: membership } = await supabase
     .from("memberships")
