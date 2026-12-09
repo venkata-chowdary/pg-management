@@ -1,11 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { CalendarIcon } from "lucide-react";
 
-import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatLongDate } from "@/lib/format";
+
+const Calendar = dynamic(() => import("@/components/ui/calendar").then((module) => module.Calendar), {
+  loading: () => <div className="h-[300px] w-[280px]" aria-busy="true" />,
+});
 
 export function DateField({
   id,
