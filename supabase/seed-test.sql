@@ -33,8 +33,12 @@
     insert into public.subscriptions (workspace_id, plan_id, status, expires_at)
     values (test_workspace_id, test_plan_id, 'active', now() + interval '1 year');
   
-    insert into public.integrations (workspace_id, provider, provider_session_id, status)
-    values (test_workspace_id, 'wapio', wapio_session_id, 'connected');
+    insert into public.platform_senders (provider, provider_session_id, status)
+    values ('wapio', wapio_session_id, 'active')
+    on conflict (provider, provider_session_id) do update set status = 'active';
+    update public.workspaces
+    set sender_id = (select id from public.platform_senders where provider = 'wapio' and provider_session_id = wapio_session_id)
+    where id = test_workspace_id;
   
     insert into public.tenants (workspace_id, full_name, phone, move_in_date)
     values (test_workspace_id, 'Test Tenant', test_phone, test_move_in)

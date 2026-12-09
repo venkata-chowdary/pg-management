@@ -15,7 +15,7 @@ export default async function FlowLayout({ children }: LayoutProps<"/">) {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
-        <ConnectionBanner workspaceId={context.workspace.id} />
+        <ConnectionBanner />
         {children}
       </SidebarInset>
     </SidebarProvider>

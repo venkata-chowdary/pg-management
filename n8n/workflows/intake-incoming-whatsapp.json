@@ -2,12 +2,20 @@
   "name": "PG Management - Intake - Incoming WhatsApp",
   "nodes": [
     {
-      "parameters": { "httpMethod": "POST", "path": "pg-intake", "responseMode": "onReceived", "options": {} },
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pg-intake",
+        "responseMode": "onReceived",
+        "options": {}
+      },
       "id": "834ac500-6840-49f0-8cfb-4fc97cf49ffa",
       "name": "Incoming Wapio Event",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [0, 0]
+      "position": [
+        0,
+        0
+      ]
     },
     {
       "parameters": {
@@ -18,13 +26,31 @@
       "name": "Pick Message",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [240, 0]
+      "position": [
+        240,
+        0
+      ]
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
-          "conditions": [{ "leftValue": "={{ $json.ignore }}", "rightValue": false, "operator": { "type": "boolean", "operation": "false", "singleValue": true } }],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ignore }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
           "combinator": "and"
         },
         "options": {}
@@ -33,27 +59,54 @@
       "name": "Should Handle",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [480, 0]
+      "position": [
+        480,
+        0
+      ]
     },
     {
       "parameters": {
         "resource": "database",
         "operation": "executeQuery",
         "query": "select * from private.worker_receive_message($1::text, $2::text, $3::text, $4::text, $5::text);",
-        "options": { "queryReplacement": "={{ [$json.session_id, $json.phone, $json.message_id, $json.kind, $json.text] }}" }
+        "options": {
+          "queryReplacement": "={{ [$json.session_id, $json.phone, $json.message_id, $json.kind, $json.text] }}"
+        }
       },
       "id": "4984e19c-b7d3-48e2-a224-a90c88c18287",
       "name": "Receive Message",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
-      "position": [720, -100],
-      "credentials": { "postgres": { "id": "K3oCMF59WkuoDPEV", "name": "PG Rent n8n_worker" } }
+      "position": [
+        720,
+        -100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
-          "conditions": [{ "leftValue": "={{ $json.action }}", "rightValue": "reply", "operator": { "type": "string", "operation": "equals" } }],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "reply",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
           "combinator": "and"
         },
         "options": {}
@@ -62,7 +115,10 @@
       "name": "Has Reply",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [960, -100]
+      "position": [
+        960,
+        -100
+      ]
     },
     {
       "parameters": {
@@ -73,28 +129,65 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Idempotency-Key", "value": "={{ $json.idempotency_key }}" },
-            { "name": "x-session-id", "value": "={{ $json.session_id }}" }
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotency_key }}"
+            },
+            {
+              "name": "x-session-id",
+              "value": "={{ $json.session_id }}"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ session_id: $json.session_id, to: $json.reply_to + \"@s.whatsapp.net\", text: $json.reply_text }) }}",
-        "options": { "response": { "response": { "fullResponse": true, "neverError": true, "responseFormat": "json" } }, "timeout": 30000 }
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
       },
       "id": "4f51b116-f6c1-43b7-a6eb-3076f1354483",
       "name": "Send Reply",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1200, -200],
+      "position": [
+        1200,
+        -200
+      ],
       "onError": "continueRegularOutput",
-      "credentials": { "wapioApi": { "id": "xU0Ydi6mvWPDtcjt", "name": "Wapio account" } }
+      "credentials": {
+        "wapioApi": {
+          "id": "xU0Ydi6mvWPDtcjt",
+          "name": "Wapio account"
+        }
+      }
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
-          "conditions": [{ "leftValue": "={{ $json.statusCode >= 200 && $json.statusCode < 300 }}", "rightValue": false, "operator": { "type": "boolean", "operation": "equals" } }],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode >= 200 && $json.statusCode < 300 }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
           "combinator": "and"
         },
         "options": {}
@@ -103,21 +196,34 @@
       "name": "Send Failed",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [1440, -200]
+      "position": [
+        1440,
+        -200
+      ]
     },
     {
       "parameters": {
         "resource": "database",
         "operation": "executeQuery",
         "query": "select private.worker_log_intake_error($1::text, $2::text, $3::text);",
-        "options": { "queryReplacement": "={{ [\"Send Reply\", \"Reply not sent: \" + ($json.statusCode || \"no response\") + \" \" + JSON.stringify($json.body || $json.error || \"\"), $(\"Pick Message\").item.json.session_id] }}" }
+        "options": {
+          "queryReplacement": "={{ [\"Send Reply\", \"Reply not sent: \" + ($json.statusCode || \"no response\") + \" \" + JSON.stringify($json.body || $json.error || \"\"), $(\"Pick Message\").item.json.session_id] }}"
+        }
       },
       "id": "3ed3667c-0000-4000-8000-000000000001",
       "name": "Log Send Problem",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
-      "position": [1680, -300],
-      "credentials": { "postgres": { "id": "K3oCMF59WkuoDPEV", "name": "PG Rent n8n_worker" } }
+      "position": [
+        1680,
+        -300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
     },
     {
       "parameters": {},
@@ -125,27 +231,54 @@
       "name": "Workflow Failed",
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
-      "position": [0, 400]
+      "position": [
+        0,
+        400
+      ]
     },
     {
       "parameters": {
         "resource": "database",
         "operation": "executeQuery",
         "query": "select private.worker_log_intake_error($1::text, $2::text, $3::text);",
-        "options": { "queryReplacement": "={{ [$json.execution.error.node ? $json.execution.error.node.name : \"\", $json.execution.error.message || \"\", \"\"] }}" }
+        "options": {
+          "queryReplacement": "={{ [$json.execution.error.node ? $json.execution.error.node.name : \"\", $json.execution.error.message || \"\", \"\"] }}"
+        }
       },
       "id": "99526423-6af9-4fd3-b9d7-5d452ee29375",
       "name": "Log Error",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
-      "position": [240, 400],
-      "credentials": { "postgres": { "id": "K3oCMF59WkuoDPEV", "name": "PG Rent n8n_worker" } }
+      "position": [
+        240,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
-          "conditions": [{ "leftValue": "={{ $('Pick Message').item.json.kind }}", "rightValue": "image", "operator": { "type": "string", "operation": "equals" } }],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Pick Message').item.json.kind }}",
+              "rightValue": "image",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
           "combinator": "and"
         },
         "options": {}
@@ -154,13 +287,20 @@
       "name": "Is Image",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [1440, 0]
+      "position": [
+        1440,
+        0
+      ]
     },
     {
       "parameters": {
         "resource": "message",
         "operation": "decryptMedia",
-        "sessionId": { "__rl": true, "mode": "id", "value": "={{ $('Pick Message').item.json.session_id }}" },
+        "sessionId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Pick Message').item.json.session_id }}"
+        },
         "decryptPayload": "={{ $('Pick Message').item.json.media_payload }}",
         "binaryPropertyName": "data"
       },
@@ -168,9 +308,17 @@
       "name": "Download Image",
       "type": "n8n-nodes-wapio.wapio",
       "typeVersion": 1,
-      "position": [1680, 0],
+      "position": [
+        1680,
+        0
+      ],
       "onError": "continueErrorOutput",
-      "credentials": { "wapioApi": { "id": "xU0Ydi6mvWPDtcjt", "name": "Wapio account" } }
+      "credentials": {
+        "wapioApi": {
+          "id": "xU0Ydi6mvWPDtcjt",
+          "name": "Wapio account"
+        }
+      }
     },
     {
       "parameters": {
@@ -181,7 +329,10 @@
       "name": "Prepare Reading Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1920, -100]
+      "position": [
+        1920,
+        -100
+      ]
     },
     {
       "parameters": {
@@ -192,15 +343,25 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.request_body) }}",
-        "options": { "timeout": 60000 }
+        "options": {
+          "timeout": 60000
+        }
       },
       "id": "a3005eb4-9dbc-4dfd-8e07-ab493864839c",
       "name": "Read Screenshot",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [2160, -100],
+      "position": [
+        2160,
+        -100
+      ],
       "onError": "continueErrorOutput",
-      "credentials": { "openRouterApi": { "id": "siJLGoK6rU4LWKBD", "name": "OpenRouter account" } }
+      "credentials": {
+        "openRouterApi": {
+          "id": "siJLGoK6rU4LWKBD",
+          "name": "OpenRouter account"
+        }
+      }
     },
     {
       "parameters": {
@@ -211,27 +372,54 @@
       "name": "Parse Reading",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [2400, -100]
+      "position": [
+        2400,
+        -100
+      ]
     },
     {
       "parameters": {
         "resource": "database",
         "operation": "executeQuery",
         "query": "select * from private.worker_apply_verification($1::text, $2::text, nullif($3::text, '')::bigint, nullif($4::text, ''));",
-        "options": { "queryReplacement": "={{ [$('Pick Message').item.json.session_id, $('Pick Message').item.json.message_id, $json.amount_minor === null ? '' : $json.amount_minor, $json.reference || ''] }}" }
+        "options": {
+          "queryReplacement": "={{ [$('Pick Message').item.json.session_id, $('Pick Message').item.json.message_id, $json.amount_minor === null ? '' : $json.amount_minor, $json.reference || ''] }}"
+        }
       },
       "id": "db3e43ca-9da3-4de3-9b9d-e5824b6c3fa7",
       "name": "Apply Verification",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
-      "position": [2640, -100],
-      "credentials": { "postgres": { "id": "K3oCMF59WkuoDPEV", "name": "PG Rent n8n_worker" } }
+      "position": [
+        2640,
+        -100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
-          "conditions": [{ "leftValue": "={{ $json.action }}", "rightValue": "reply", "operator": { "type": "string", "operation": "equals" } }],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "reply",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
           "combinator": "and"
         },
         "options": {}
@@ -240,7 +428,10 @@
       "name": "Has Verdict Reply",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [2880, -100]
+      "position": [
+        2880,
+        -100
+      ]
     },
     {
       "parameters": {
@@ -251,46 +442,92 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Idempotency-Key", "value": "={{ $json.idempotency_key }}" },
-            { "name": "x-session-id", "value": "={{ $json.session_id }}" }
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotency_key }}"
+            },
+            {
+              "name": "x-session-id",
+              "value": "={{ $json.session_id }}"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ session_id: $json.session_id, to: $json.reply_to + \"@s.whatsapp.net\", text: $json.reply_text }) }}",
-        "options": { "response": { "response": { "fullResponse": true, "neverError": true, "responseFormat": "json" } }, "timeout": 30000 }
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
       },
       "id": "c02872d1-70ec-44d4-a98e-ae4afe4f17a8",
       "name": "Send Verdict",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [3120, -200],
-      "credentials": { "wapioApi": { "id": "xU0Ydi6mvWPDtcjt", "name": "Wapio account" } }
+      "position": [
+        3120,
+        -200
+      ],
+      "credentials": {
+        "wapioApi": {
+          "id": "xU0Ydi6mvWPDtcjt",
+          "name": "Wapio account"
+        }
+      }
     },
     {
       "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "const picked = $('Pick Message').item.json;\nconst problem = $input.item.json.error || {};\nreturn {\n  json: {\n    session_id: picked.session_id,\n    reply_to: picked.phone,\n    reply_text: 'We could not read your screenshot. Please send it again.',\n    idempotency_key: 'unreadable-' + picked.message_id,\n    problem: String(problem.message || problem.description || 'screenshot could not be downloaded or read').slice(0, 300),\n  },\n};"
+        "resource": "database",
+        "operation": "executeQuery",
+        "query": "select * from private.worker_render_unreadable_reply($1::text, $2::text, $3::text);",
+        "options": {
+          "queryReplacement": "={{ [$('Pick Message').item.json.session_id, $('Pick Message').item.json.phone, $('Pick Message').item.json.message_id] }}"
+        }
       },
       "id": "92d161b7-883b-4f2d-af61-305a30200c01",
       "name": "Build Resend Message",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [2160, 200]
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        2160,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
     },
     {
       "parameters": {
         "resource": "database",
         "operation": "executeQuery",
         "query": "select private.worker_log_intake_error($1::text, $2::text, $3::text);",
-        "options": { "queryReplacement": "={{ [\"Download or read screenshot\", $json.problem, $json.session_id] }}" }
+        "options": {
+          "queryReplacement": "={{ [\"Download or read screenshot\", \"Screenshot could not be downloaded or read\", $('Pick Message').item.json.session_id] }}"
+        }
       },
       "id": "db3e43ca-9da3-4de3-9b9d-e5824b6c3fa8",
       "name": "Log Read Problem",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.8,
-      "position": [2400, 120],
-      "credentials": { "postgres": { "id": "K3oCMF59WkuoDPEV", "name": "PG Rent n8n_worker" } }
+      "position": [
+        2400,
+        120
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
     },
     {
       "parameters": {
@@ -301,51 +538,246 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "Idempotency-Key", "value": "={{ $json.idempotency_key }}" },
-            { "name": "x-session-id", "value": "={{ $json.session_id }}" }
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotency_key }}"
+            },
+            {
+              "name": "x-session-id",
+              "value": "={{ $json.session_id }}"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ session_id: $json.session_id, to: $json.reply_to + \"@s.whatsapp.net\", text: $json.reply_text }) }}",
-        "options": { "response": { "response": { "fullResponse": true, "neverError": true, "responseFormat": "json" } }, "timeout": 30000 }
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
       },
       "id": "c14d03bb-b327-48f4-9dc3-3dc741573164",
       "name": "Send Resend Request",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [2400, 300],
-      "credentials": { "wapioApi": { "id": "xU0Ydi6mvWPDtcjt", "name": "Wapio account" } }
+      "position": [
+        2400,
+        300
+      ],
+      "credentials": {
+        "wapioApi": {
+          "id": "xU0Ydi6mvWPDtcjt",
+          "name": "Wapio account"
+        }
+      }
     }
   ],
   "connections": {
-    "Incoming Wapio Event": { "main": [[{ "node": "Pick Message", "type": "main", "index": 0 }]] },
-    "Pick Message": { "main": [[{ "node": "Should Handle", "type": "main", "index": 0 }]] },
-    "Should Handle": { "main": [[{ "node": "Receive Message", "type": "main", "index": 0 }]] },
-    "Receive Message": { "main": [[{ "node": "Has Reply", "type": "main", "index": 0 }]] },
-    "Has Reply": { "main": [[{ "node": "Send Reply", "type": "main", "index": 0 }]] },
-    "Send Reply": { "main": [[{ "node": "Send Failed", "type": "main", "index": 0 }, { "node": "Is Image", "type": "main", "index": 0 }]] },
-    "Send Failed": { "main": [[{ "node": "Log Send Problem", "type": "main", "index": 0 }]] },
-    "Workflow Failed": { "main": [[{ "node": "Log Error", "type": "main", "index": 0 }]] },
-    "Is Image": { "main": [[{ "node": "Download Image", "type": "main", "index": 0 }]] },
+    "Incoming Wapio Event": {
+      "main": [
+        [
+          {
+            "node": "Pick Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Message": {
+      "main": [
+        [
+          {
+            "node": "Should Handle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Handle": {
+      "main": [
+        [
+          {
+            "node": "Receive Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive Message": {
+      "main": [
+        [
+          {
+            "node": "Has Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Reply": {
+      "main": [
+        [
+          {
+            "node": "Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reply": {
+      "main": [
+        [
+          {
+            "node": "Send Failed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Is Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Failed": {
+      "main": [
+        [
+          {
+            "node": "Log Send Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Failed": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Image": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Download Image": {
       "main": [
-        [{ "node": "Prepare Reading Request", "type": "main", "index": 0 }],
-        [{ "node": "Build Resend Message", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Prepare Reading Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Resend Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Prepare Reading Request": { "main": [[{ "node": "Read Screenshot", "type": "main", "index": 0 }]] },
+    "Prepare Reading Request": {
+      "main": [
+        [
+          {
+            "node": "Read Screenshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Read Screenshot": {
       "main": [
-        [{ "node": "Parse Reading", "type": "main", "index": 0 }],
-        [{ "node": "Build Resend Message", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Parse Reading",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Resend Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Parse Reading": { "main": [[{ "node": "Apply Verification", "type": "main", "index": 0 }]] },
-    "Apply Verification": { "main": [[{ "node": "Has Verdict Reply", "type": "main", "index": 0 }]] },
-    "Has Verdict Reply": { "main": [[{ "node": "Send Verdict", "type": "main", "index": 0 }]] },
+    "Parse Reading": {
+      "main": [
+        [
+          {
+            "node": "Apply Verification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Verification": {
+      "main": [
+        [
+          {
+            "node": "Has Verdict Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Verdict Reply": {
+      "main": [
+        [
+          {
+            "node": "Send Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Build Resend Message": {
-      "main": [[{ "node": "Log Read Problem", "type": "main", "index": 0 }, { "node": "Send Resend Request", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Log Read Problem",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Resend Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {

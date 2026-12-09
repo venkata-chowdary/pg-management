@@ -10,11 +10,12 @@ import { describeLastCheck } from "@/lib/settings-format";
 
 export default async function WhatsappConnectionPage() {
   const overview = await getSettingsOverview();
-  const disconnected = overview?.connection_status === "disconnected";
+  const paused = overview?.sender_status === "paused" || overview?.sender_status === "disconnected";
+  const phone = overview?.sender_phone;
 
   return (
     <>
-      <FlowTopBar title="WhatsApp connection" backHref="/settings" />
+      <FlowTopBar title="WhatsApp messages" backHref="/settings" />
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 p-4 md:p-6">
         {overview ? (
           <>
@@ -26,22 +27,27 @@ export default async function WhatsappConnectionPage() {
                 <div className="min-w-0 flex-1">
                   <p className="text-[15px] leading-[22px] font-semibold">WhatsApp</p>
                   <p className="text-[13px] leading-[18px] text-muted-foreground">
-                    {disconnected ? "Reminders stopped" : describeLastCheck(overview.last_health_check_at)}
+                    {paused ? "Messaging is paused" : describeLastCheck(overview.last_health_check_at)}
                   </p>
                 </div>
-                <ConnectionPill status={overview.connection_status} />
+                <ConnectionPill status={overview.sender_status} />
               </div>
             </Card>
-            {disconnected ? (
-              <Card className="gap-3 p-4">
-                <p className="text-[15px] leading-[22px] font-semibold">To reconnect</p>
-                <ol className="flex list-decimal flex-col gap-2 pl-5 text-[15px] leading-[22px]">
-                  <li>Open your Wapio dashboard</li>
-                  <li>Reconnect the PG&apos;s WhatsApp number there</li>
-                  <li>Come back here. The red banner goes away after the next check</li>
-                </ol>
+            {paused ? (
+              <Card className="gap-2 p-4">
+                <p className="text-[15px] leading-[22px] font-semibold">We are fixing it</p>
+                <p className="text-[15px] leading-[22px]">
+                  Reminders and replies are on hold. Nothing is lost. They go out once messaging is back, and you do not need to do anything.
+                </p>
               </Card>
             ) : null}
+            <Card className="gap-2 p-4">
+              <p className="text-[15px] leading-[22px] font-semibold">How tenants see your messages</p>
+              <p className="text-[15px] leading-[22px]">
+                Reminders go out from the Vency number{phone ? ` (+${phone})` : ""} with your PG name at the top and your signature at the end. Ask your tenants to save the number so they
+                recognise it.
+              </p>
+            </Card>
           </>
         ) : (
           <div className="flex flex-col items-center gap-3 py-16 text-center">

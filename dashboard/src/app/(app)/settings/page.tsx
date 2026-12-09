@@ -65,7 +65,7 @@ export default async function SettingsPage() {
             <p className="text-[15px] leading-[22px] font-semibold">WhatsApp</p>
             <p className="text-[13px] leading-[18px] text-muted-foreground">{describeLastCheck(overview.last_health_check_at)}</p>
           </div>
-          <ConnectionPill status={overview.connection_status} />
+          <ConnectionPill status={overview.sender_status} />
           <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" />
         </Link>
       </Card>

@@ -118,9 +118,9 @@ begin
   update public.workspaces
   set payment_instructions = 'Please pay by UPI to the PG account and send the payment screenshot here on WhatsApp. Make sure the 12-digit UPI reference number is visible in the screenshot.'
   where id = target_workspace_id;
-  update public.integrations
+  update public.platform_senders
   set last_health_check_at = now() - interval '12 minutes', disconnected_since = null
-  where workspace_id = target_workspace_id and provider = 'wapio';
+  where id = (select sender_id from public.workspaces where id = target_workspace_id);
 
   select name, payment_instructions, grace_days, reminder_offsets
   into workspace_name, workspace_instructions, workspace_grace_days, workspace_offsets

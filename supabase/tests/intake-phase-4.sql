@@ -18,11 +18,11 @@ begin
   insert into public.workspaces (name, slug) values ('Intake Test A', 'intake-test-a') returning id into workspace_a_id;
   insert into public.workspaces (name, slug) values ('Intake Test B', 'intake-test-b') returning id into workspace_b_id;
 
-  insert into public.integrations (workspace_id, provider_session_id, status) values (workspace_a_id, 'test_session_a', 'connected');
-  insert into public.integrations (workspace_id, provider_session_id, status) values (workspace_b_id, 'test_session_b', 'connected');
+  insert into public.platform_senders (provider_session_id) values ('test_session_a'); update public.workspaces set sender_id = (select id from public.platform_senders where provider_session_id = 'test_session_a') where id = workspace_a_id;
+  insert into public.platform_senders (provider_session_id) values ('test_session_b'); update public.workspaces set sender_id = (select id from public.platform_senders where provider_session_id = 'test_session_b') where id = workspace_b_id;
 
   insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (workspace_a_id, 'Tenant A', '919000000001', today - 40) returning id into tenant_a_id;
-  insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (workspace_b_id, 'Tenant B', '919000000001', today - 40) returning id into tenant_b_id;
+  insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (workspace_b_id, 'Tenant B', '919000000003', today - 40) returning id into tenant_b_id;
   insert into public.tenants (workspace_id, full_name, phone, move_in_date, status, move_out_date) values (workspace_a_id, 'Gone Tenant', '919000000002', today - 90, 'inactive', today - 10) returning id into inactive_tenant_id;
 
   insert into public.rent_dues (workspace_id, tenant_id, due_date, period_start, period_end, amount_minor)
@@ -31,7 +31,7 @@ begin
 
   -- 1. A screenshot from a tenant creates one submission, linked to the open rent due, and asks for one reply.
   select * into result from private.worker_receive_message('test_session_a', '919000000001', 'msg-1', 'image', null);
-  if result.action <> 'reply' or result.reply_text <> 'We have received your payment screenshot and it is being checked.' then
+  if result.action <> 'reply' or result.reply_text not like '%We have received your payment screenshot and it is being checked.%' then
     raise exception 'check 1 failed: expected the receipt reply, got %', result.action;
   end if;
   select count(*) into counted from public.payment_submissions where workspace_id = workspace_a_id and rent_due_id = due_a_id and status = 'received';
@@ -49,10 +49,11 @@ begin
   select count(*) into counted from public.payment_submissions where workspace_id in (workspace_a_id, workspace_b_id);
   if counted <> 1 then raise exception 'check 3 failed: unknown number created a submission'; end if;
 
-  -- 4. The same phone number in workspace B is a different tenant. Workspace A's session never touches it.
+  -- 4. A tenant of PG B never gets routed through a sender that PG A uses.
+  select * into result from private.worker_receive_message('test_session_a', '919000000003', 'msg-3a', 'image', null);
   select count(*) into counted from public.payment_submissions where workspace_id = workspace_b_id;
   if counted <> 0 then raise exception 'check 4 failed: workspace B has a submission from workspace A''s session'; end if;
-  select * into result from private.worker_receive_message('test_session_b', '919000000001', 'msg-3', 'image', null);
+  select * into result from private.worker_receive_message('test_session_b', '919000000003', 'msg-3', 'image', null);
   select count(*) into counted from public.payment_submissions where workspace_id = workspace_b_id and tenant_id = tenant_b_id;
   if counted <> 1 then raise exception 'check 4 failed: workspace B tenant did not get its own submission'; end if;
 
@@ -80,7 +81,7 @@ begin
   -- 8. An unknown session is logged as an error and does nothing else.
   select * into result from private.worker_receive_message('no_such_session', '919000000001', 'msg-9', 'image', null);
   if result.action <> 'nothing' then raise exception 'check 8 failed: unknown session got a reply'; end if;
-  select count(*) into counted from public.workflow_errors where message like 'Unknown or disconnected Wapio session: no_such_session%';
+  select count(*) into counted from public.workflow_errors where message like 'Unknown or paused sender session: no_such_session%';
   if counted <> 1 then raise exception 'check 8 failed: unknown session was not logged'; end if;
 
     -- 9. Only the worker role can run the functions.

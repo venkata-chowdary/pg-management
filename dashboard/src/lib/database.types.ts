@@ -51,48 +51,6 @@ export type Database = {
         }
         Relationships: []
       }
-      integrations: {
-        Row: {
-          created_at: string
-          id: string
-          last_health_check_at: string | null
-          provider: string
-          provider_session_id: string
-          status: string
-          updated_at: string
-          workspace_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: string
-          last_health_check_at?: string | null
-          provider?: string
-          provider_session_id: string
-          status?: string
-          updated_at?: string
-          workspace_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          last_health_check_at?: string | null
-          provider?: string
-          provider_session_id?: string
-          status?: string
-          updated_at?: string
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "integrations_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: false
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       memberships: {
         Row: {
           created_at: string
@@ -700,6 +658,9 @@ export type Database = {
           name: string
           owner_phone: string | null
           payment_instructions: string | null
+          sender_id: string | null
+          display_name: string | null
+          signature: string | null
           reminder_offsets: number[]
           send_window_end: string
           send_window_start: string
@@ -717,6 +678,9 @@ export type Database = {
           name: string
           owner_phone?: string | null
           payment_instructions?: string | null
+          sender_id?: string | null
+          display_name?: string | null
+          signature?: string | null
           reminder_offsets?: number[]
           send_window_end?: string
           send_window_start?: string
@@ -733,6 +697,9 @@ export type Database = {
           name?: string
           owner_phone?: string | null
           payment_instructions?: string | null
+          sender_id?: string | null
+          display_name?: string | null
+          signature?: string | null
           reminder_offsets?: number[]
           send_window_end?: string
           send_window_start?: string
@@ -896,7 +863,8 @@ export type Database = {
           workspace_id: string
           workspace_name: string
           owner_email: string
-          connection_status: string
+          sender_status: string
+          sender_phone: string | null
           last_health_check_at: string | null
           reminder_offsets: number[]
           send_window_start: string
@@ -906,6 +874,14 @@ export type Database = {
           active_tenant_limit: number | null
           active_tenant_count: number
         }[]
+      }
+      message_previews: {
+        Args: Record<string, never>
+        Returns: { label: string; preview: string }[]
+      }
+      messaging_is_down: {
+        Args: Record<string, never>
+        Returns: boolean
       }
     }
     Enums: {

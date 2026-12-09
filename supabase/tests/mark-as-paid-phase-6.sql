@@ -38,7 +38,10 @@ begin
   insert into public.workspaces (name, slug) values ('Paid Test PG A', 'paid-test-a') returning id into workspace_a_id;
   insert into public.workspaces (name, slug) values ('Paid Test PG B', 'paid-test-b') returning id into workspace_b_id;
   insert into public.memberships (workspace_id, user_id, role) values (workspace_a_id, owner_a_id, 'owner'), (workspace_b_id, owner_b_id, 'owner');
-  insert into public.integrations (workspace_id, provider_session_id, status) values (workspace_a_id, 'paid_session_a', 'connected');
+  insert into public.platform_senders (provider_session_id) values ('paid_session_a'); update public.workspaces set sender_id = (select id from public.platform_senders where provider_session_id = 'paid_session_a') where id = workspace_a_id;
+  insert into public.subscription_plans (key, name, active_tenant_limit, monthly_price_minor) values ('paid-test-plan', 'Paid test plan', 5, 0);
+  insert into public.subscriptions (workspace_id, plan_id, expires_at)
+  select workspace_a_id, id, now() + interval '1 year' from public.subscription_plans where key = 'paid-test-plan';
 
   insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (workspace_a_id, 'Cash Tenant', '919200000001', today - 40) returning id into tenant_unpaid_id;
   insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (workspace_a_id, 'Ananya Singh', '919200000002', today - 40) returning id into tenant_not_verified_id;
@@ -157,9 +160,6 @@ begin
 
   -- 8. Reminders skip Paid rent dues.
   update public.workspaces set reminder_offsets = '{0}', send_window_start = '00:00', send_window_end = '23:59:59' where id = workspace_a_id;
-  insert into public.subscription_plans (key, name, active_tenant_limit, monthly_price_minor) values ('paid-test-plan', 'Paid test plan', 5, 0);
-  insert into public.subscriptions (workspace_id, plan_id, expires_at)
-  select workspace_a_id, id, now() + interval '1 year' from public.subscription_plans where key = 'paid-test-plan';
   insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (workspace_a_id, 'Control Tenant', '919200000003', today - 40) returning id into control_tenant_id;
   insert into public.rent_dues (workspace_id, tenant_id, due_date, period_start, period_end, amount_minor) values (workspace_a_id, control_tenant_id, today, today, today + 30, 900000);
   select count(*) into counted from private.claim_due_reminders(100) where workspace_id = workspace_a_id;

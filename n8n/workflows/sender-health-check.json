@@ -1,0 +1,314 @@
+{
+  "name": "PG Management - Sender Health Check (Hourly)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8-19 * * *"
+            }
+          ]
+        }
+      },
+      "id": "7340ff9f-4939-49ca-9772-c2c9f4d5d5c8",
+      "name": "Every Hour 8 AM to 7 PM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -16
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8d4c06d7-932e-4043-99d3-417943c8dc0b",
+      "name": "Run Now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select * from private.worker_list_senders_to_check();",
+        "options": {}
+      },
+      "id": "1843ad09-d3a7-4f02-8081-e2fd91a058fe",
+      "name": "List Senders",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        224,
+        80
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.wapio.io/api/status",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wapioApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-session-id",
+              "value": "={{ $json.session_id }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "9c97d0a8-eda4-4a08-932a-32bc73815aac",
+      "name": "Check Wapio Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        80
+      ],
+      "credentials": {
+        "wapioApi": {
+          "id": "xU0Ydi6mvWPDtcjt",
+          "name": "Wapio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const sender = $('List Senders').item.json;\nconst response = $input.item.json;\nconst status = Number(response.statusCode);\nconst body = response.body && typeof response.body === 'object' ? response.body : {};\nconst reported = String((body.data && body.data.status) || body.status || '').toLowerCase();\n\nlet outcome = 'unknown';\nlet note = '';\nif (response.statusCode === undefined) {\n  note = 'no response from Wapio';\n} else if (status >= 200 && status < 300) {\n  if (reported === 'connected') outcome = 'connected';\n  else if (['disconnected', 'pending_deletion', 'deleted'].includes(reported)) outcome = 'disconnected';\n  else note = 'Wapio reported status: ' + (reported || 'none');\n} else {\n  note = 'Wapio answered ' + status;\n}\n\nreturn { json: { session_id: sender.session_id, outcome: outcome, note: note.slice(0, 300) } };"
+      },
+      "id": "89c5df60-f0d3-487f-a371-face0ec006fa",
+      "name": "Classify Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.outcome }}",
+              "rightValue": "unknown",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "90c2ccc2-71b0-4e92-9332-1055eb2c69e7",
+      "name": "Is Known Status",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select private.worker_record_connection_status($1::text, $2::text);",
+        "options": {
+          "queryReplacement": "={{ [$json.session_id, $json.outcome] }}"
+        }
+      },
+      "id": "3fd129ea-92ee-46c2-b7c5-51ef07332ccf",
+      "name": "Record Status",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1120,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select private.log_workflow_error($1::text, $2::text, $3::text, $4::text);",
+        "options": {
+          "queryReplacement": "={{ [\"PG Management - Sender Health Check\", \"\", \"Check Wapio Status\", \"Could not check sender \" + $json.session_id + \": \" + $json.note] }}"
+        }
+      },
+      "id": "e5317a55-ef63-4d20-b499-5ba1c3800339",
+      "name": "Log Check Problem",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1120,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "933adfbd-4b4e-4b78-b2d0-e19e9c3d6d22",
+      "name": "Workflow Failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select private.log_workflow_error($1::text, $2::text, $3::text, $4::text);",
+        "options": {
+          "queryReplacement": "={{ [$json.workflow.name, $json.execution.id, $json.execution.error.node ? $json.execution.error.node.name : \"\", $json.execution.error.message || \"\"] }}"
+        }
+      },
+      "id": "841d35bd-aac1-4a94-b422-27df5fb44396",
+      "name": "Log Error",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        224,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "K3oCMF59WkuoDPEV",
+          "name": "PG Rent n8n_worker"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every Hour 8 AM to 7 PM": {
+      "main": [
+        [
+          {
+            "node": "List Senders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Now": {
+      "main": [
+        [
+          {
+            "node": "List Senders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Senders": {
+      "main": [
+        [
+          {
+            "node": "Check Wapio Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Wapio Status": {
+      "main": [
+        [
+          {
+            "node": "Classify Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Status": {
+      "main": [
+        [
+          {
+            "node": "Is Known Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Known Status": {
+      "main": [
+        [
+          {
+            "node": "Record Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Check Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Failed": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  }
+}

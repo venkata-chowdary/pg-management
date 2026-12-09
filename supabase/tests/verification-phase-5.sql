@@ -21,12 +21,12 @@ declare
 begin
   insert into public.workspaces (name, slug) values ('Verify Test A', 'verify-test-a') returning id into workspace_a_id;
   insert into public.workspaces (name, slug) values ('Verify Test B', 'verify-test-b') returning id into workspace_b_id;
-  insert into public.integrations (workspace_id, provider_session_id, status) values (workspace_a_id, 'verify_session_a', 'connected');
-  insert into public.integrations (workspace_id, provider_session_id, status) values (workspace_b_id, 'verify_session_b', 'connected');
+  insert into public.platform_senders (provider_session_id) values ('verify_session_a'); update public.workspaces set sender_id = (select id from public.platform_senders where provider_session_id = 'verify_session_a') where id = workspace_a_id;
+  insert into public.platform_senders (provider_session_id) values ('verify_session_b'); update public.workspaces set sender_id = (select id from public.platform_senders where provider_session_id = 'verify_session_b') where id = workspace_b_id;
 
   insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (workspace_a_id, 'Tenant One', '919100000001', today - 40) returning id into tenant_a1_id;
   insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (workspace_a_id, 'Tenant Two', '919100000002', today - 40) returning id into tenant_a2_id;
-  insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (workspace_b_id, 'Tenant Other', '919100000001', today - 40) returning id into tenant_b_id;
+  insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (workspace_b_id, 'Tenant Other', '919100000003', today - 40) returning id into tenant_b_id;
 
   insert into public.rent_dues (workspace_id, tenant_id, due_date, period_start, period_end, amount_minor) values (workspace_a_id, tenant_a1_id, today, today, today + 30, 850000) returning id into due_a1_id;
   insert into public.rent_dues (workspace_id, tenant_id, due_date, period_start, period_end, amount_minor) values (workspace_a_id, tenant_a2_id, today, today, today + 30, 850000) returning id into due_a2_id;
@@ -35,7 +35,7 @@ begin
   -- 1. Exact amount and a new reference: Paid, one confirmation, one reply.
   perform * from private.worker_receive_message('verify_session_a', '919100000001', 'v-1', 'image', null);
   select * into result from private.worker_apply_verification('verify_session_a', 'v-1', 850000, 'UTR100000001');
-  if result.action <> 'reply' or result.reply_text not like 'Thank you Tenant One%' then raise exception 'check 1 failed: no confirmation reply (%)', result.action; end if;
+  if result.action <> 'reply' or result.reply_text not like '%Thank you Tenant One%' then raise exception 'check 1 failed: no confirmation reply (%)', result.action; end if;
   select status into stored_status from public.rent_dues where id = due_a1_id;
   if stored_status <> 'paid' then raise exception 'check 1 failed: rent due is %', stored_status; end if;
   select count(*) into counted from public.payment_confirmations where rent_due_id = due_a1_id and method = 'screenshot_auto';
@@ -50,7 +50,7 @@ begin
   -- 3. Wrong amount: Not verified with the reason, one resend request.
   perform * from private.worker_receive_message('verify_session_a', '919100000002', 'v-2', 'image', null);
   select * into result from private.worker_apply_verification('verify_session_a', 'v-2', 700000, 'UTR100000002');
-  if result.action <> 'reply' or result.reply_text <> 'We could not verify your payment. Please send a clearer screenshot.' then raise exception 'check 3 failed: no resend request'; end if;
+  if result.action <> 'reply' or result.reply_text not like '%We could not verify your payment. Please send a clearer screenshot.%' then raise exception 'check 3 failed: no resend request'; end if;
   select status into stored_status from public.rent_dues where id = due_a2_id;
   if stored_status <> 'not_verified' then raise exception 'check 3 failed: rent due is %', stored_status; end if;
   select review_reason into stored_reason from public.payment_submissions where workspace_id = workspace_a_id and provider_message_id = 'v-2';
@@ -73,7 +73,7 @@ begin
   if counted <> 1 then raise exception 'check 5 failed: expected 1 owner notification, got %', counted; end if;
 
   -- 6. The same reference in another workspace is allowed.
-  perform * from private.worker_receive_message('verify_session_b', '919100000001', 'v-5', 'image', null);
+  perform * from private.worker_receive_message('verify_session_b', '919100000003', 'v-5', 'image', null);
   select * into result from private.worker_apply_verification('verify_session_b', 'v-5', 850000, 'UTR100000001');
   select status into stored_status from public.rent_dues where id = due_b_id;
   if stored_status <> 'paid' then raise exception 'check 6 failed: the same reference in another workspace was refused'; end if;

@@ -30,6 +30,7 @@ declare
   created_count bigint;
   counted bigint;
   claimed record;
+  digest_text text;
   claim_count bigint;
   other_notification_id uuid;
   first_notification_id uuid;
@@ -48,7 +49,11 @@ begin
   values ('History Test PG A', 'history-test-a', '919300000000', '00:00', '23:59', 3) returning id into workspace_a_id;
   insert into public.workspaces (name, slug, owner_phone, grace_days) values ('History Test PG B', 'history-test-b', '919300000009', 3) returning id into workspace_b_id;
   insert into public.memberships (workspace_id, user_id, role) values (workspace_a_id, owner_a_id, 'owner'), (workspace_b_id, owner_b_id, 'owner');
-  insert into public.integrations (workspace_id, provider_session_id, status) values (workspace_a_id, 'history_session_a', 'connected');
+  insert into public.platform_senders (provider_session_id) values ('history_session_a'); update public.workspaces set sender_id = (select id from public.platform_senders where provider_session_id = 'history_session_a') where id = workspace_a_id;
+  insert into public.subscription_plans (key, name, active_tenant_limit, monthly_price_minor) values ('history-test-plan', 'History test plan', 5, 0);
+  insert into public.subscriptions (workspace_id, plan_id, expires_at)
+  select workspace_a_id, id, now() + interval '1 year' from public.subscription_plans where key = 'history-test-plan';
+  update public.workspaces set display_name = 'History PG' where id = workspace_a_id;
 
   insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (workspace_a_id, 'Neha Kulkarni', '919300000001', today - 60) returning id into tenant_not_yet_id;
   insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (workspace_a_id, 'Karthik Nair', '919300000002', today - 60) returning id into tenant_overdue_id;
@@ -177,8 +182,9 @@ begin
 
   -- 6. Claiming twice returns the one digest once, with one message for both tenants.
   if true then
-    select count(*) into claim_count from private.worker_claim_overdue_alerts() where session_id = 'history_session_a';
+    select count(*), max(message_text) into claim_count, digest_text from private.worker_claim_overdue_alerts() where session_id = 'history_session_a';
     if claim_count <> 1 then raise exception 'check 6 failed: first claim returned % rows, expected 1', claim_count; end if;
+    if digest_text not like '*History PG*%2 tenants are overdue%' then raise exception 'check 6 failed: digest text is wrong: %', digest_text; end if;
     select count(*) into claim_count from private.worker_claim_overdue_alerts() where session_id = 'history_session_a';
     if claim_count <> 0 then raise exception 'check 6 failed: second claim returned % rows, expected 0', claim_count; end if;
     select * into claimed from public.notifications where workspace_id = workspace_a_id and whatsapp_status = 'sending' limit 1;

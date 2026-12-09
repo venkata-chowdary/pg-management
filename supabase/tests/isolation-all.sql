@@ -25,7 +25,7 @@ declare
   report text := '';
   failures text := '';
   worker_allowed text[] := array[
-    'claim_due_reminders', 'due_date_in_month', 'finish_reminder', 'generate_rent_dues', 'log_workflow_error'
+    'claim_due_reminders', 'due_date_in_month', 'finish_reminder', 'generate_rent_dues', 'log_workflow_error', 'render_message'
   ];
   login_allowed text[] := array['can_access_workspace', 'is_operator', 'rent_due_label'];
   trigger_only text[] := array['reject_history_changes', 'set_updated_at'];
@@ -45,7 +45,7 @@ begin
   insert into public.memberships (workspace_id, user_id, role) values (workspace_b_id, owner_b_id, 'owner');
 
   insert into public.workspaces (name, slug) values ('Isolation All Throwaway Victim', 'isolation-all-victim') returning id into throwaway_workspace_id;
-  insert into public.integrations (workspace_id, provider_session_id, status) values (throwaway_workspace_id, 'isolation_all_victim_session', 'connected');
+  insert into public.platform_senders (provider_session_id) values ('isolation_all_victim_session'); update public.workspaces set sender_id = (select id from public.platform_senders where provider_session_id = 'isolation_all_victim_session') where id = throwaway_workspace_id;
   insert into public.tenants (workspace_id, full_name, phone, move_in_date) values (throwaway_workspace_id, 'Victim Tenant', '919800000001', current_date - 40) returning id into throwaway_tenant_id;
   insert into public.tenant_rent_terms (workspace_id, tenant_id, amount_minor, due_day, effective_from) values (throwaway_workspace_id, throwaway_tenant_id, 100000, 1, current_date - 40);
   insert into public.rent_dues (workspace_id, tenant_id, due_date, period_start, period_end, amount_minor) values (throwaway_workspace_id, throwaway_tenant_id, current_date, current_date, current_date + 30, 100000);

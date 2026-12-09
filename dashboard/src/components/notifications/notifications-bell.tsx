@@ -27,6 +27,7 @@ const kindTiles: Record<string, { icon: typeof BellIcon; tile: string }> = {
   grace_period_passed: { icon: AlertTriangleIcon, tile: "bg-status-overdue-soft text-status-overdue" },
   payment_confirmed: { icon: CheckIcon, tile: "bg-status-paid-soft text-status-paid" },
   whatsapp_disconnected: { icon: PhoneOffIcon, tile: "bg-status-overdue-soft text-status-overdue" },
+  messaging_paused: { icon: PhoneOffIcon, tile: "bg-status-overdue-soft text-status-overdue" },
   workflow_failure: { icon: TriangleAlertIcon, tile: "bg-warning-soft text-warning" },
 };
 

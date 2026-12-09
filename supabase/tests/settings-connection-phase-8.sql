@@ -30,8 +30,8 @@ begin
   insert into public.workspaces (name, slug, owner_phone) values ('Settings Test PG A', 'settings-test-a', '919400000000') returning id into workspace_a_id;
   insert into public.workspaces (name, slug, owner_phone) values ('Settings Test PG B', 'settings-test-b', '919400000009') returning id into workspace_b_id;
   insert into public.memberships (workspace_id, user_id, role) values (workspace_a_id, owner_a_id, 'owner'), (workspace_b_id, owner_b_id, 'owner');
-  insert into public.integrations (workspace_id, provider_session_id, status) values (workspace_a_id, 'settings_session_a', 'connected');
-  insert into public.integrations (workspace_id, provider_session_id, status) values (workspace_b_id, 'settings_session_b', 'connected');
+  insert into public.platform_senders (provider_session_id, phone) values ('settings_session_a', '919888800001'); update public.workspaces set sender_id = (select id from public.platform_senders where provider_session_id = 'settings_session_a') where id = workspace_a_id;
+  insert into public.platform_senders (provider_session_id) values ('settings_session_b'); update public.workspaces set sender_id = (select id from public.platform_senders where provider_session_id = 'settings_session_b') where id = workspace_b_id;
 
   -- Owner A may already own other workspaces; the test points the function at the oldest one,
   -- so make the test workspace the oldest membership for A.
@@ -139,7 +139,7 @@ begin
   set local role authenticated;
   select * into overview from public.settings_overview();
   reset role;
-  if overview.workspace_id <> workspace_a_id or overview.connection_status <> 'connected' or overview.send_window_end <> '21:30' then
+  if overview.workspace_id <> workspace_a_id or overview.sender_status <> 'active' or overview.sender_phone <> '919888800001' or overview.send_window_end <> '21:30' then
     raise exception 'check 4 failed: overview shows the wrong workspace or values';
   end if;
 
@@ -148,22 +148,27 @@ begin
   if record_result <> 'disconnected' then raise exception 'check 5 failed: first disconnect returned %', record_result; end if;
   record_result := private.worker_record_connection_status('settings_session_a', 'disconnected');
   if record_result <> 'unchanged' then raise exception 'check 5 failed: repeat disconnect returned %', record_result; end if;
-  select count(*) into counted from public.notifications where workspace_id = workspace_a_id and kind = 'whatsapp_disconnected';
+  select count(*) into counted from public.notifications where workspace_id = workspace_a_id and kind = 'messaging_paused';
   if counted <> 1 then raise exception 'check 5 failed: % disconnect notifications after two checks, expected 1', counted; end if;
+
+  perform set_config('request.jwt.claims', json_build_object('sub', owner_a_id, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  if not public.messaging_is_down() then raise exception 'check 5 failed: banner function says messaging is fine during an outage'; end if;
+  reset role;
 
   record_result := private.worker_record_connection_status('settings_session_a', 'connected');
   if record_result <> 'connected' then raise exception 'check 5 failed: reconnect returned %', record_result; end if;
   record_result := private.worker_record_connection_status('settings_session_a', 'connected');
-  select count(*) into counted from public.notifications where workspace_id = workspace_a_id and kind = 'whatsapp_disconnected';
+  select count(*) into counted from public.notifications where workspace_id = workspace_a_id and kind = 'messaging_paused';
   if counted <> 1 then raise exception 'check 5 failed: reconnecting created a notification'; end if;
-  select count(*) into counted from public.integrations where workspace_id = workspace_a_id and status = 'connected' and disconnected_since is null;
+  select count(*) into counted from public.platform_senders where provider_session_id = 'settings_session_a' and status = 'active' and disconnected_since is null;
   if counted <> 1 then raise exception 'check 5 failed: the outage was not resolved'; end if;
 
   -- A second outage is a new notification, once.
   perform pg_sleep(1.1);
   perform private.worker_record_connection_status('settings_session_a', 'disconnected');
   perform private.worker_record_connection_status('settings_session_a', 'disconnected');
-  select count(*) into counted from public.notifications where workspace_id = workspace_a_id and kind = 'whatsapp_disconnected';
+  select count(*) into counted from public.notifications where workspace_id = workspace_a_id and kind = 'messaging_paused';
   if counted <> 2 then raise exception 'check 5 failed: % notifications after a second outage, expected 2', counted; end if;
 
   -- A status that is not connected or disconnected is refused, so "could not check" can never be saved as a disconnect.
