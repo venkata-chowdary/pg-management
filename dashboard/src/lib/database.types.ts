@@ -845,6 +845,25 @@ export type Database = {
           pending_minor: number
         }[]
       }
+      rent_history_trend: {
+        Args: { target_workspace_id: string; end_month: string; month_count?: number }
+        Returns: {
+          month_start: string
+          collected_minor: number
+          expected_minor: number
+          all_count: number
+          paid_count: number
+          not_verified_count: number
+          due_count: number
+          overdue_count: number
+          upcoming_count: number
+          not_verified_minor: number
+          open_minor: number
+          overdue_minor: number
+          pending_count: number
+          pending_minor: number
+        }[]
+      }
       mark_notifications_read: {
         Args: { notification_ids: string[] }
         Returns: number
