@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { ConnectionBanner } from "@/components/connection-banner";
@@ -15,7 +16,9 @@ export default async function FlowLayout({ children }: LayoutProps<"/">) {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
-        <ConnectionBanner />
+        <Suspense fallback={null}>
+          <ConnectionBanner />
+        </Suspense>
         {children}
       </SidebarInset>
     </SidebarProvider>
