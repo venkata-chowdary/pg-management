@@ -17,7 +17,7 @@ Text must be sharp, perfectly spelled and exactly as I give it, including the �
 ```
 
 Contact for screens 1 to 7: **Shanti PG** (profile photo: a simple green house icon on white), shown with "online" under the name.
-Contact for screen 8: **PG Rent Alerts** (profile photo: a simple green rupee-in-circle icon).
+Contact for screen 8: **PG Buddy** (profile photo: a simple green rupee-in-circle icon).
 
 ## Screen 1: Reminder, due tomorrow
 
@@ -65,9 +65,9 @@ Chat with "Shanti PG". Date chip: "Today". Conversation, top to bottom:
 
 ```
 [Shared style block]
-Chat with "PG Rent Alerts". Date chip: "Today". One white incoming bubble at 10:00 am with this exact text:
+Chat with "PG Buddy". Date chip: "Today". One white incoming bubble at 10:00 am with this exact text:
 
-PG Rent: 3 tenants are overdue (₹21,500). Open the dashboard to see who.
+PG Buddy: 3 tenants are overdue (₹21,500). Open the dashboard to see who.
 ```
 
 ## Demo order for the owner

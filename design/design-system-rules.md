@@ -61,3 +61,12 @@ A row has a title and at most one support line. A screen has no intro paragraph.
 
 ## Rows
 Status badge sits on the right of the row on one line. Amount and status are never stacked. Extra flags (days late, Paused) go inline in the support line as small coloured text with an icon. Page actions that matter (Edit) are visible buttons in the top bar, not hidden in a three-dot menu.
+
+## Public pages
+`dashboard/src/app/(public)`: Home, About, Privacy, Terms. Same tokens, hairline cards, one primary button per section, at most one plain line under a heading. The product is PG Buddy, "by Vency"; Vency appears in the header, footer, About and legal pages. Add new public paths to `signedOutPaths` in `proxy.ts`. There is no contact form: every contact button opens WhatsApp through `whatsappLink` (`lib/support.ts`).
+
+Home page: written for PG owners in simple English. Product pictures sit in `PhoneFrame`; files live in `public/landing/` (listed in `signedOutPaths`). The WhatsApp chat mock (`components/public/tenant-chat.tsx`) is the only place with chat colours outside the tokens. No invented numbers, testimonials or prices. The main button opens WhatsApp.
+
+## Logo
+
+House, rupee and a paid tick. Source: `design/logo/app-logo.svg` (rounded) and `app-logo-square.svg` (maskable and iOS). Colours come from the palette: background primary gradient (#4A57D4, #3340C9, #232E9B), white roof and rupee, #C7CCF5 walls, status-paid green (#0B6B42) tick with a white ring. Flat, no gloss. In the app use `BrandLogo` (`components/brand-logo.tsx`).

@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { Database } from "@/lib/database.types";
 
-const signedOutPaths = ["/login", "/forgot-password", "/auth/confirm", "/design-check"];
+const signedOutPaths = ["/login", "/forgot-password", "/auth/confirm", "/about", "/privacy", "/terms", "/robots.txt", "/manifest.webmanifest", "/icons", "/apple-icon.png", "/landing"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -29,13 +29,13 @@ export async function proxy(request: NextRequest) {
   const user = claimsData?.claims ?? null;
 
   const path = request.nextUrl.pathname;
-  const isSignedOutPath = signedOutPaths.some((signedOutPath) => path === signedOutPath || path.startsWith(`${signedOutPath}/`));
+  const isSignedOutPath = path === "/" || signedOutPaths.some((signedOutPath) => path === signedOutPath || path.startsWith(`${signedOutPath}/`));
 
   let redirectPath = null;
   if (!user && !isSignedOutPath) {
     redirectPath = "/login";
   }
-  if (user && (path === "/login" || path === "/forgot-password")) {
+  if (user && (path === "/" || path === "/login" || path === "/forgot-password")) {
     redirectPath = "/overview";
   }
 
@@ -49,5 +49,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|design-check).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

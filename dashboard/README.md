@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dashboard
 
-## Getting Started
+The owner dashboard for PG Buddy. Next.js 16 (App Router), React 19, Tailwind 4, shadcn/ui, Supabase (`@supabase/ssr`).
 
-First, run the development server:
+This Next.js version has breaking changes from older releases. Check `node_modules/next/dist/docs/` before using an API you are not sure of (see `AGENTS.md`).
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # production build
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Path | What it holds |
+|---|---|
+| `src/app/(auth)/` | Sign in, forgot password, reset password, and their server actions |
+| `src/app/(app)/` | Main shell with sidebar or bottom tab bar: Overview, Tenants, Payments, Rent history, Settings |
+| `src/app/(flow)/` | Full-screen flows: add or edit tenant, tenant detail, payment detail, settings pages (messages, reminders, WhatsApp) |
+| `src/app/auth/confirm/` | Email link handler for password reset |
+| `src/app/*-actions.ts` | Server actions for payments, settings and tenants. They call database functions |
+| `src/proxy.ts` | Refreshes the session and sends signed-out visitors to `/login` |
+| `src/components/` | Feature components by area (overview, tenants, payments, history, settings, notifications) |
+| `src/components/ui/` | shadcn/ui components. Add new ones with the shadcn CLI |
+| `src/lib/` | Data loading and formatting: rent status, rent dates, tenant lists, history, settings, Supabase clients, generated `database.types.ts` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Notes
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Row-level security isolates each PG's data. Pages read through the signed-in user's session; there is no service-role key in this app.
+- Rent status is worked out once, in the database view. The dashboard only displays it (`docs/status-spec.md`).
+- Theme variables and rent status colours come from `../design/tokens/globals.css`.

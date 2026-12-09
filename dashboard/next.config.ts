@@ -5,9 +5,6 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react", "date-fns"],
     staleTimes: { dynamic: 30, static: 180 },
   },
-  async redirects() {
-    return [{ source: "/", destination: "/overview", permanent: false }];
-  },
   async headers() {
     const privateHeaders = [{ key: "Cache-Control", value: "private, no-store" }];
     return [

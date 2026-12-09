@@ -1,14 +1,15 @@
 # n8n workflows
 
-Two workflows are live in n8n (not published yet). Both use the `PG Rent n8n_worker` Postgres credential, and the reminders workflow also uses the `Wapio account` credential on the "Send to Wapio" node. No secrets are stored in this repository.
+Six workflows. All use the `PG Rent n8n_worker` Postgres credential. Sending nodes use `Wapio account`, and the intake workflow also uses `OpenRouter account` on "Read Screenshot". No secrets are stored in this repository.
 
 | Name in n8n | Runs | Job |
 |---|---|---|
 | PG Management - Rent Dues - Create Upcoming (Daily 6 AM) | Daily at 6 AM IST | Creates rent dues for tenants whose due date is within 2 days |
-| PG Management - Rent Reminders - Send (Hourly) | Every hour, 9:00 to 19:00 IST (11 runs a day, enough for the pilot; shorten the interval or raise the batch size of 20 when tenant numbers grow) | Claims due reminders (the database returns the finished message text), sends it through Wapio one at a time, records the result |
+| PG Management - Rent Reminders - Send (Hourly) | Every hour, 9:00 to 19:00 IST (11 runs a day, enough for the pilot; shorten the interval or raise the batch size of 20 when tenant numbers grow) | Claims due reminders (the database returns the finished message text), sends each through Wapio one at a time, records the result |
+| PG Management - Intake - Incoming WhatsApp | Webhook `pg-intake` | Finds the tenant by phone, downloads a screenshot, reads it, applies the verdict and replies. Built, untested, not published |
 | PG Management - Confirmation - Send Paid Message | Every minute, any hour (a confirmation is a reply to a payment, so no sending window) | Claims queued "payment confirmed" messages written when the owner marks a rent Paid (`private.worker_claim_confirmation_messages`), sends each through Wapio, then calls `worker_mark_message_sent` or `worker_mark_message_failed`. Up to 3 attempts, then the owner gets a failure notification. Batch of 10, 3 to 5 seconds between sends. Built, not yet run |
-
 | PG Management - Escalation - Overdue Alerts | Every hour, 10:00 to 19:00 IST (the first run is the 10:00 digest) | Calls `worker_create_overdue_notifications` (one `grace_period_passed` notification per rent past the grace period, deduped), then `worker_claim_overdue_alerts`. That sends one WhatsApp digest per workspace to `owner_phone`. `Idempotency-Key` is `overdue-alert-` plus the batch id. Failed sends return to pending and retry hourly, 3 tries, then a `workflow_failure` notification. Built, not yet run |
+| PG Management - Sender Health Check (Hourly) | Every hour, 8:00 to 19:00 IST | Lists senders, asks Wapio for the session status, records `connected` or `disconnected`. Built, not yet run |
 
 Each workflow has an Error Trigger followed by a "Log Error" node that writes the failure to `workflow_errors`.
 
@@ -49,7 +50,7 @@ A ban or lost session: pause, swap, resume. A PG that later wants its own number
 
 Webhook signature: Wapio's docs say `X-Webhook-Signature` is an HMAC-SHA256 (hex) of the JSON body, keyed by the webhook secret. "Pick Message" checks it only when the n8n environment variable `WAPIO_WEBHOOK_SECRET` is set, so nothing is rejected until you turn it on. To turn it on: set the same secret (16+ characters) in the Wapio session's webhook settings and as `WAPIO_WEBHOOK_SECRET` in n8n, restart n8n, and send one real message. The docs sign the re-serialized body, not the raw bytes, so if real messages get ignored after enabling, remove the variable and check `signature_bad` in the execution. If n8n blocks `require('crypto')` or `$env`, the check silently stays off.
 
-The health check's status call matches the Wapio docs (`GET /api/status`, session id header). Intake now accepts all three documented inbound event names. Live n8n now has the reminders and intake changes (updated 9 Dec 2026). The health check workflow is only in the repo: import `workflows/sender-health-check.json` in n8n.
+The health check's status call matches the Wapio docs (`GET /api/status`, session id header). Intake now accepts all three documented inbound event names. Live n8n now has the reminders and intake changes (updated 9 Dec 2026). Import `workflows/sender-health-check.json` in n8n; it is only in the repo.
 
 ## Send outcomes (inside the reminders workflow)
 
@@ -73,4 +74,4 @@ The `Idempotency-Key` header is the reminder event id, so a retry of the same re
 | `workflows/escalation-overdue-alerts.json` | PG Management - Escalation - Overdue Alerts (built 8 Dec 2026 from the confirmation workflow nodes, not yet imported or run) |
 | `workflows/sender-health-check.json` | PG Management - Sender Health Check (Hourly) (built 9 Dec 2026, not yet imported or run) |
 
-In n8n: **Workflows, then the three dots, then Import from file**. The files hold credential names and ids only, no secrets. After import, open each Postgres node and pick `PG Rent n8n_worker`, and on "Send to Wapio" pick `Wapio account`. The files reflect the live workflows as of 7 Dec 2026; re-export them here whenever a workflow changes.
+In n8n: **Workflows, then the three dots, then Import from file**. The files hold credential names and ids only, no secrets. After import, open each Postgres node and pick `PG Rent n8n_worker`, and on "Send to Wapio" pick `Wapio account`. Re-export the files here whenever a live workflow changes, so the repo stays the record.

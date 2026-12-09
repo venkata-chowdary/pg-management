@@ -11,9 +11,13 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  title: "PG Rent Dashboard",
-  description: "Rent collection for PG owners",
+  title: { default: "PG Buddy", template: "%s | PG Buddy" },
+  description: "Rent collection for PG owners. Reminders, payments and rent history in one place.",
+  openGraph: { title: "PG Buddy", description: "Rent collection for PG owners.", type: "website" },
+  appleWebApp: { capable: true, title: "PG Buddy" },
 };
+
+export const viewport = { themeColor: "#F5F6F8" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

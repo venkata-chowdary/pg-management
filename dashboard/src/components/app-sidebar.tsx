@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IndianRupeeIcon } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand-logo";
 import { navItems } from "@/components/nav-items";
 import {
   Sidebar,
@@ -21,10 +21,8 @@ export function AppSidebar({ notVerifiedCount = 0 }: { notVerifiedCount?: number
   return (
     <Sidebar>
       <SidebarHeader className="flex-row items-center gap-3 h-[61px] shrink-0 border-b border-sidebar-border px-5 py-0">
-        <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-          <IndianRupeeIcon className="size-5" strokeWidth={2.25} />
-        </div>
-        <span className="text-base leading-5 font-bold tracking-tight">Rent dashboard</span>
+        <BrandLogo />
+        <span className="text-base leading-5 font-bold tracking-tight">PG Buddy</span>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup className="px-3 pt-5">

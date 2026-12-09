@@ -52,7 +52,7 @@ export function SignInForm() {
       <div className="-mt-1 flex justify-end">
         <Link
           href="/forgot-password"
-          className="flex min-h-11 items-center text-sm font-semibold text-primary outline-none focus-visible:underline"
+          className="-mr-3 flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary outline-none transition-colors hover:bg-accent focus-visible:bg-accent active:bg-[color-mix(in_oklch,var(--accent),var(--primary)_12%)]"
         >
           Forgot password?
         </Link>

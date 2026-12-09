@@ -1,4 +1,4 @@
-# WhatsApp architecture change plan: one shared Vency number
+# WhatsApp architecture change plan: one shared PG Buddy number
 
 Status: implemented on 9 Dec 2026 (phases 1 to 6), not committed. Phase 0 (live Wapio recheck) and phase 7 (pilot with 2 PGs) need the live WhatsApp number and are not done.
 
@@ -19,7 +19,7 @@ Not done:
 
 ## 1. Goal and decisions
 
-Move from one Wapio session per PG to one Vency-owned WhatsApp number shared by all PGs. Each PG keeps its own name and signature in messages.
+Move from one Wapio session per PG to one WhatsApp number owned by Vency, shown as PG Buddy, shared by all PGs. Each PG keeps its own name and signature in messages.
 
 Decided by the owner:
 - Routing: one active PG per phone number, plus a "last message sent" fallback for old duplicates.

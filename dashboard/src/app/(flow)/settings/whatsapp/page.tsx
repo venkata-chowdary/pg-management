@@ -44,7 +44,7 @@ export default async function WhatsappConnectionPage() {
             <Card className="gap-2 p-4">
               <p className="text-[15px] leading-[22px] font-semibold">How tenants see your messages</p>
               <p className="text-[15px] leading-[22px]">
-                Reminders go out from the Vency number{phone ? ` (+${phone})` : ""} with your PG name at the top and your signature at the end. Ask your tenants to save the number so they
+                Reminders go out from the PG Buddy number{phone ? ` (+${phone})` : ""} with your PG name at the top and your signature at the end. Ask your tenants to save the number so they
                 recognise it.
               </p>
             </Card>
